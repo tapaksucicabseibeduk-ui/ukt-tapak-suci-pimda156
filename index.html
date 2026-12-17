@@ -15,6 +15,7 @@
   <style>
     @media print { .no-print { display: none !important; } }
     .tab-active { background-color: #b91c1c; color: white; }
+    .subtab-active { background-color: #1e293b; color: white; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
@@ -40,9 +41,6 @@
         <button id="btn-settings" onclick="openSettingsModal()" class="hidden bg-slate-900/40 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs md:text-sm font-medium flex items-center gap-2 transition">
           <i class="fa-solid fa-gear"></i> Pengaturan
         </button>
-        <button id="btn-export-all" onclick="openPreviewExcelModal()" class="hidden bg-emerald-600 hover:bg-emerald-700 px-3 py-2 rounded-lg text-xs md:text-sm font-semibold flex items-center gap-2 shadow transition">
-          <i class="fa-solid fa-file-excel"></i> Preview &amp; Download Excel
-        </button>
       </div>
     </div>
   </header>
@@ -50,8 +48,13 @@
   <!-- NAVIGASI TAB -->
   <nav class="max-w-7xl mx-auto px-4 mt-4 no-print">
     <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl shadow-sm border border-slate-200">
+      <!-- Tab Khusus Pelatih, Peserta & Orang Tua -->
       <button onclick="switchTab('daftar')" id="tab-daftar" class="px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
         <i class="fa-solid fa-user-plus"></i> Pendaftaran &amp; Bayar
+      </button>
+      <!-- Tab Khusus Panitia -->
+      <button onclick="switchTab('panitia')" id="tab-panitia" class="hidden px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-amber-100 text-amber-900">
+        <i class="fa-solid fa-shield-halved"></i> Panel Panitia (Sebelum &amp; Sesudah Excel)
       </button>
       <button onclick="switchTab('ujian')" id="tab-ujian" class="px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
         <i class="fa-solid fa-book-open"></i> Beranda Soal UKT
@@ -59,29 +62,36 @@
       <button onclick="switchTab('share')" id="tab-share" class="px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
         <i class="fa-solid fa-qrcode"></i> Link &amp; QR Code
       </button>
-      <button onclick="switchTab('panitia')" id="tab-panitia" class="hidden px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-amber-100 text-amber-900">
-        <i class="fa-solid fa-shield-halved"></i> Panel Panitia &amp; Nilai
-      </button>
     </div>
   </nav>
 
   <!-- KONTEN UTAMA -->
   <main class="max-w-7xl mx-auto px-4 py-6">
 
-    <!-- ==================== TAB 1: PENDAFTARAN & PEMBAYARAN ==================== -->
+    <!-- ==================== TAB 1: PENDAFTARAN (KHUSUS PELATIH, PESERTA & ORANG TUA) ==================== -->
     <section id="view-daftar" class="space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Form Data Peserta -->
         <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <div class="border-b pb-3 mb-4">
-            <h2 class="text-lg font-bold text-red-800 flex items-center gap-2">
-              <i class="fa-solid fa-id-card"></i> FORM PENDAFTARAN PESERTA UKT SISWA TAPAK SUCI
-            </h2>
-            <p class="text-xs text-slate-500">Batam, 20 Desember 2026 • PIMDA 156 Kota Batam</p>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-red-800 flex items-center gap-2">
+                <i class="fa-solid fa-id-card"></i> FORM PENDAFTARAN PESERTA UKT SISWA TAPAK SUCI
+              </h2>
+              <p class="text-xs text-slate-500">Khusus Pelatih, Peserta &amp; Orang Tua • Batam, 20 Desember 2026</p>
+            </div>
+            <!-- Switch Mode Satuan / Kolektif -->
+            <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0">
+              <button type="button" id="btn-mode-satuan" onclick="switchDaftarMode('satuan')" class="px-3 py-1.5 rounded-lg subtab-active transition">
+                1 Siswa
+              </button>
+              <button type="button" id="btn-mode-kolektif" onclick="switchDaftarMode('kolektif')" class="px-3 py-1.5 rounded-lg text-slate-600 transition">
+                Upload Banyak Siswa
+              </button>
+            </div>
           </div>
 
+          <!-- MODE A: DAFTAR 1 SISWA -->
           <form id="form-peserta" onsubmit="simpanPeserta(event)" class="space-y-4">
-            <input type="hidden" id="edit-peserta-id" />
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Siswa *</label>
@@ -193,42 +203,6 @@
               </label>
             </div>
 
-            <!-- BAGIAN PRIVASI KHUSUS PANITIA (5 NILAI RESMI UKT) -->
-            <div id="panitia-only-nilai-box" class="hidden mt-4 p-4 rounded-xl border-2 border-amber-300 bg-amber-50/50 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                  <i class="fa-solid fa-medal text-amber-600"></i> Nilai Ujian UKT (Khusus Panitia)
-                </h3>
-                <span class="text-[11px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-semibold">Privasi Panitia</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Al-Islam / Ke-Muhammadiyahan</label>
-                  <input type="number" step="0.01" id="n-aik" min="0" max="100" placeholder="0-100" class="w-full border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ilmu Pencak Silat</label>
-                  <input type="number" step="0.01" id="n-silat" min="0" max="100" placeholder="0-100" class="w-full border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pengetahuan Organisasi</label>
-                  <input type="number" step="0.01" id="n-org" min="0" max="100" placeholder="0-100" class="w-full border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pembinaan Fisik &amp; Mental</label>
-                  <input type="number" step="0.01" id="n-fisik" min="0" max="100" placeholder="0-100" class="w-full border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kesehatan Olahraga</label>
-                  <input type="number" step="0.01" id="n-kesehatan" min="0" max="100" placeholder="0-100" class="w-full border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                </div>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <input type="text" id="n-penguji" placeholder="Nama Penguji (Opsional)" class="w-full border rounded-lg px-3 py-1.5 text-sm bg-white" />
-                <input type="text" id="n-catatan" placeholder="Catatan Penguji (Opsional)" class="w-full border rounded-lg px-3 py-1.5 text-sm bg-white" />
-              </div>
-            </div>
-
             <div class="flex flex-wrap gap-3 pt-2">
               <button type="submit" class="bg-red-700 hover:bg-red-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow flex items-center gap-2 transition">
                 <i class="fa-solid fa-paper-plane"></i> Simpan &amp; Lanjut Ujian
@@ -238,6 +212,87 @@
               </button>
             </div>
           </form>
+
+          <!-- MODE B: UPLOAD BANYAK SISWA (KOLEKTIF PELATIH) -->
+          <div id="form-kolektif" class="hidden space-y-5">
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-blue-900">Langkah 1: Download &amp; Isi Form Excel Kolektif</h3>
+                  <p class="text-xs text-blue-800">Gunakan template resmi agar seluruh data siswa terbaca rapi.</p>
+                </div>
+                <button type="button" onclick="downloadTemplatePeserta()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-file-excel"></i> Download Form Excel (.xlsx)
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 border border-slate-200 rounded-xl space-y-2">
+                <label class="block text-xs font-bold text-slate-700">Langkah 2: Upload File Excel Daftar Siswa *</label>
+                <input type="file" id="k-excel" accept=".xlsx,.xls,.csv" onchange="bacaExcelKolektif(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-red-50 file:text-red-700 file:font-semibold hover:file:bg-red-100" />
+                <p id="k-excel-info" class="text-[11px] text-slate-500">Belum ada file Excel dipilih.</p>
+              </div>
+
+              <div class="p-4 border border-slate-200 rounded-xl space-y-2">
+                <label class="block text-xs font-bold text-slate-700">Status Pembayaran Kolektif *</label>
+                <div class="flex gap-3 pt-1">
+                  <label class="flex items-center gap-2 text-xs font-semibold text-emerald-700 cursor-pointer">
+                    <input type="radio" name="kStatusBayar" value="Sudah Bayar" checked class="accent-emerald-600" /> Sudah Bayar
+                  </label>
+                  <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer">
+                    <input type="radio" name="kStatusBayar" value="Belum Bayar" class="accent-amber-600" /> Belum Bayar
+                  </label>
+                </div>
+                <p class="text-[11px] text-slate-500">Siswa tetap bisa mengikuti ujian dengan kedua status ini.</p>
+              </div>
+
+              <div class="p-4 border border-slate-200 rounded-xl space-y-2">
+                <label class="block text-xs font-bold text-slate-700">Langkah 3: Upload Banyak Pas Foto 3x4 (Opsional)</label>
+                <input type="file" id="k-fotos" accept="image/*" multiple onchange="bacaFotoKolektif(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 file:font-semibold hover:file:bg-slate-200" />
+                <p id="k-foto-info" class="text-[11px] text-slate-500">Bisa pilih banyak foto sekaligus (beri nama file sesuai nama siswa agar otomatis cocok).</p>
+              </div>
+
+              <div class="p-4 border border-slate-200 rounded-xl space-y-2">
+                <label class="block text-xs font-bold text-slate-700">Langkah 4: Upload Bukti Pembayaran Kolektif</label>
+                <input type="file" id="k-bukti" accept="image/*" onchange="bacaBuktiKolektif(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-semibold hover:file:bg-emerald-100" />
+                <div id="k-bukti-preview-box" class="hidden mt-2">
+                  <img id="k-bukti-preview-img" class="h-20 rounded border object-contain bg-slate-50 p-1" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Pratinjau Daftar Siswa yang Akan Diupload -->
+            <div id="k-preview-wrap" class="hidden border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 flex justify-between">
+                <span>Pratinjau Siswa dari Excel (<span id="k-count">0</span> siswa)</span>
+                <span class="text-emerald-700">Siap Disimpan</span>
+              </div>
+              <div class="max-h-48 overflow-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-50 border-b">
+                    <tr>
+                      <th class="p-2">No</th>
+                      <th class="p-2">Nama Siswa</th>
+                      <th class="p-2">Cabang</th>
+                      <th class="p-2">Tingkat Ujian</th>
+                      <th class="p-2">Foto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="k-preview-tbody" class="divide-y"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="simpanKolektif()" class="bg-red-700 hover:bg-red-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow flex items-center gap-2 transition">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Semua Siswa &amp; Lanjut Ujian
+              </button>
+              <button type="button" onclick="kirimKolektifWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow flex items-center gap-2 transition">
+                <i class="fa-brands fa-whatsapp"></i> Konfirmasi Kolektif ke WA Panitia
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Info Pembayaran & QRIS -->
@@ -260,7 +315,143 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: BERANDA SOAL UJIAN UKT ==================== -->
+    <!-- ==================== TAB 2: PANEL PANITIA (SEBELUM & SESUDAH KE EXCEL) ==================== -->
+    <section id="view-panitia" class="hidden space-y-5">
+      <!-- Sub-Navigasi Panitia -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+        <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold w-fit">
+          <button onclick="switchPanitiaSub('sebelum')" id="sub-sebelum" class="px-4 py-2 rounded-lg subtab-active transition flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square"></i> 1. Sebelum ke Excel (Preview, Edit &amp; Nilai)
+          </button>
+          <button onclick="switchPanitiaSub('sesudah')" id="sub-sesudah" class="px-4 py-2 rounded-lg text-slate-600 transition flex items-center gap-2">
+            <i class="fa-solid fa-file-circle-check"></i> 2. Sesudah ke Excel (Hasil Resmi &amp; Riwayat)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadTemplatePeserta()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-download"></i> Template Peserta
+          </button>
+          <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-upload"></i> Import Excel Peserta
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadPesertaPanitia(event)" class="hidden" />
+          </label>
+          <button onclick="exportStyledExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow">
+            <i class="fa-solid fa-file-excel"></i> Cetak &amp; Download Excel Resmi (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-TAMPILAN 1: SEBELUM KE EXCEL (PREVIEW & EDIT LANGSUNG) -->
+      <div id="panitia-sebelum" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 bg-slate-800 text-white flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Tampilan Sebelum ke Excel — Edit Data &amp; Input 5 Nilai UKT</h2>
+            <p class="text-[11px] text-slate-300">Klik langsung di kotak tabel untuk mengedit biodata, status bayar, dan nilai. Perubahan tersimpan otomatis.</p>
+          </div>
+          <button onclick="tambahBarisKosongPanitia()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold">
+            + Tambah Baris Siswa
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-100 text-slate-700 uppercase">
+              <tr>
+                <th class="p-2 border text-center">No</th>
+                <th class="p-2 border min-w-[150px]">Nama Siswa</th>
+                <th class="p-2 border min-w-[100px]">Tempat Lahir</th>
+                <th class="p-2 border min-w-[110px]">Tgl Lahir</th>
+                <th class="p-2 border">JK</th>
+                <th class="p-2 border min-w-[110px]">Cabang</th>
+                <th class="p-2 border w-16">Thn TS</th>
+                <th class="p-2 border min-w-[120px]">Tingkat Ujian</th>
+                <th class="p-2 border min-w-[105px]">Status Bayar</th>
+                <th class="p-2 border min-w-[95px]">Berkas</th>
+                <th class="p-2 border w-16 text-center bg-amber-50">AIK/KTS</th>
+                <th class="p-2 border w-16 text-center bg-amber-50">Silat</th>
+                <th class="p-2 border w-16 text-center bg-amber-50">Org</th>
+                <th class="p-2 border w-16 text-center bg-amber-50">Fisik</th>
+                <th class="p-2 border w-16 text-center bg-amber-50">Kesehatan</th>
+                <th class="p-2 border text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-panitia-edit" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-TAMPILAN 2: SESUDAH KE EXCEL (HASIL CETAK RESMI + TTD & STEMPEL + RIWAYAT) -->
+      <div id="panitia-sesudah" class="hidden space-y-5">
+        <!-- Riwayat Download Excel -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Riwayat Cetak Excel Resmi
+            </h3>
+            <div class="flex gap-2">
+              <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Print / Simpan PDF
+              </button>
+              <button onclick="exportStyledExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Download Ulang Excel (.xlsx)
+              </button>
+            </div>
+          </div>
+          <div id="riwayat-excel-list" class="text-xs text-slate-600 space-y-1.5"></div>
+        </div>
+
+        <!-- Pratinjau Dokumen Resmi Sesudah ke Excel -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <div class="text-center space-y-0.5 mb-5">
+            <div class="font-bold text-sm">PIMPINAN DAERAH 156</div>
+            <div class="font-bold text-sm">PERGURUAN SENI BELA DIRI INDONESIA</div>
+            <div class="font-extrabold text-base text-red-800">TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM</div>
+            <div class="font-bold text-xs">PANITIA UKT SISWA 2026</div>
+            <div class="font-semibold text-xs text-slate-600" id="doc-tempat-ukt">GOR SEKOLAH MUHAMMADIYAH ASEAN BATU AJI - AHAD, 20 DESEMBER 2026</div>
+          </div>
+
+          <table class="w-full text-xs border-collapse border border-slate-400">
+            <thead>
+              <tr class="bg-red-800 text-white text-center">
+                <th rowspan="2" class="p-2 border border-slate-400">No.</th>
+                <th rowspan="2" class="p-2 border border-slate-400">NAMA SISWA</th>
+                <th rowspan="2" class="p-2 border border-slate-400">TEMPAT LAHIR</th>
+                <th rowspan="2" class="p-2 border border-slate-400">TANGGAL LAHIR</th>
+                <th rowspan="2" class="p-2 border border-slate-400">JK</th>
+                <th rowspan="2" class="p-2 border border-slate-400">CABANG LATIHAN</th>
+                <th rowspan="2" class="p-2 border border-slate-400">THN MASUK</th>
+                <th rowspan="2" class="p-2 border border-slate-400">TINGKAT UJIAN</th>
+                <th rowspan="2" class="p-2 border border-slate-400">STATUS BAYAR</th>
+                <th colspan="5" class="p-2 border border-slate-400">NILAI UJIAN</th>
+              </tr>
+              <tr class="bg-red-700 text-white text-center text-[10px]">
+                <th class="p-1.5 border border-slate-400">Al-Islam / Ke-Muhammadiyahan</th>
+                <th class="p-1.5 border border-slate-400">Ilmu Pencak Silat</th>
+                <th class="p-1.5 border border-slate-400">Pengetahuan Organisasi</th>
+                <th class="p-1.5 border border-slate-400">Pembinaan Fisik &amp; Mental</th>
+                <th class="p-1.5 border border-slate-400">Kesehatan Olahraga</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-sesudah-excel"></tbody>
+          </table>
+
+          <!-- Blok TTD & Stempel Resmi -->
+          <div class="mt-8 flex justify-end">
+            <div class="text-center w-72 text-xs">
+              <p>Batam, 20 Desember 2026</p>
+              <p class="font-bold mt-0.5">Pimpinan Daerah 156 Tapak Suci<br>Putera Muhammadiyah Kota Batam</p>
+              <div class="my-2 flex justify-center">
+                <img id="doc-stamp-img" alt="TTD & Stempel PIMDA 156" class="h-24 object-contain" />
+              </div>
+              <p class="font-bold underline" id="doc-pimpinan-nama">Pimpinan Daerah 156 Tapak Suci Kota Batam</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BERANDA SOAL UJIAN UKT ==================== -->
     <section id="view-ujian" class="hidden space-y-6">
       <div id="panitia-soal-tools" class="hidden bg-amber-50 border border-amber-200 p-5 rounded-2xl space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -329,13 +520,13 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: LINK & QR CODE ==================== -->
+    <!-- ==================== TAB 4: LINK & QR CODE ==================== -->
     <section id="view-share" class="hidden">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
-          <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Link Khusus Peserta</span>
-          <h3 class="text-lg font-bold text-slate-800 mb-1">Formulir Pendaftaran &amp; Bukti Bayar</h3>
-          <p class="text-xs text-slate-500 mb-4">Scan QR atau bagikan link ini ke peserta/pelatih. Bagian nilai panitia otomatis terkunci.</p>
+          <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Link Khusus Pelatih, Peserta &amp; Orang Tua</span>
+          <h3 class="text-lg font-bold text-slate-800 mb-1">Formulir Pendaftaran &amp; Upload Kolektif</h3>
+          <p class="text-xs text-slate-500 mb-4">Scan QR atau bagikan link ini. Bagian nilai &amp; cetak Excel Panitia otomatis terkunci.</p>
           <div id="qr-daftar" class="p-3 bg-white border rounded-xl shadow-sm mb-4"></div>
           <input type="text" id="link-daftar" readonly class="w-full text-xs bg-slate-100 border rounded-lg px-3 py-2 text-center mb-3" />
           <button onclick="copyLink('link-daftar')" class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
@@ -353,44 +544,6 @@
             <i class="fa-solid fa-copy"></i> Salin Link Soal Ujian
           </button>
         </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: PANEL PANITIA (PRIVASI) ==================== -->
-    <section id="view-panitia" class="hidden space-y-6">
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold text-slate-800">Rekap Data Peserta &amp; Input Nilai UKT</h2>
-          <p class="text-xs text-slate-500">Hanya dapat diakses oleh Panitia. Upload massal peserta, edit nilai, atau preview sebelum cetak Excel resmi.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="downloadTemplatePeserta()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
-            <i class="fa-solid fa-download"></i> Template Peserta (.xlsx)
-          </button>
-          <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-upload"></i> Upload Peserta Massal (.xlsx)
-            <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadPesertaMassal(event)" class="hidden" />
-          </label>
-          <button onclick="openPreviewExcelModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow">
-            <i class="fa-solid fa-file-excel"></i> Preview &amp; Download Excel
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-100 text-slate-700 uppercase">
-            <tr>
-              <th class="p-3">No</th>
-              <th class="p-3">Peserta &amp; Biodata</th>
-              <th class="p-3">Cabang &amp; Tingkatan</th>
-              <th class="p-3">Pembayaran &amp; Berkas</th>
-              <th class="p-3">5 Nilai (AIK / Silat / Org / Fisik / Kes)</th>
-              <th class="p-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tabel-peserta" class="divide-y divide-slate-200"></tbody>
-        </table>
       </div>
     </section>
 
@@ -416,7 +569,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pimpinan Daerah 156 (untuk TTD Excel)</label>
-          <input type="text" id="set-pimpinan" placeholder="Ketua PIMDA 156 Tapak Suci Kota Batam" class="w-full border rounded-lg px-3 py-2" />
+          <input type="text" id="set-pimpinan" placeholder="Pimpinan Daerah 156 Tapak Suci Kota Batam" class="w-full border rounded-lg px-3 py-2" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat &amp; Tanggal UKT (Kop Surat Excel)</label>
@@ -437,63 +590,10 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Gambar TTD &amp; Stempel Asli (Opsional, PNG Transparan)</label>
           <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'ttd')" class="w-full text-xs" />
-          <p class="text-[11px] text-slate-400 mt-1">Jika dikosongkan, Excel akan otomatis memakai Stempel Digital resmi PIMDA 156 Kota Batam.</p>
+          <p class="text-[11px] text-slate-400 mt-1">Jika dikosongkan, otomatis memakai Stempel Digital resmi PIMDA 156 Kota Batam.</p>
         </div>
       </div>
       <button onclick="saveSettings()" class="w-full bg-red-700 hover:bg-red-800 text-white py-2.5 rounded-xl font-bold text-sm">Simpan Pengaturan</button>
-    </div>
-  </div>
-
-  <!-- MODAL PREVIEW & EDIT SEBELUM DOWNLOAD EXCEL -->
-  <div id="modal-preview-excel" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-3 z-50">
-    <div class="bg-white rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 bg-slate-800 text-white">
-        <div>
-          <h3 class="font-bold text-base flex items-center gap-2">
-            <i class="fa-solid fa-table-list text-emerald-400"></i> Preview &amp; Edit Data Sebelum Cetak Excel Resmi
-          </h3>
-          <p class="text-xs text-slate-300">Klik langsung pada kotak teks/angka untuk mengedit data. File Excel sudah dilengkapi Kop Surat, 5 Nilai, TTD &amp; Stempel PIMDA 156.</p>
-        </div>
-        <button onclick="closePreviewExcelModal()" class="text-slate-300 hover:text-white text-lg px-2">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-4 overflow-auto flex-1">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead class="bg-slate-100 text-slate-700 sticky top-0">
-            <tr>
-              <th class="p-2 border">No</th>
-              <th class="p-2 border min-w-[150px]">Nama Siswa</th>
-              <th class="p-2 border min-w-[100px]">Tempat Lahir</th>
-              <th class="p-2 border min-w-[110px]">Tgl Lahir</th>
-              <th class="p-2 border">JK</th>
-              <th class="p-2 border min-w-[110px]">Cabang</th>
-              <th class="p-2 border w-20">Thn Masuk</th>
-              <th class="p-2 border min-w-[120px]">Tingkat Ujian</th>
-              <th class="p-2 border min-w-[100px]">Status Bayar</th>
-              <th class="p-2 border w-16">AIK/KTS</th>
-              <th class="p-2 border w-16">Silat</th>
-              <th class="p-2 border w-16">Org</th>
-              <th class="p-2 border w-16">Fisik</th>
-              <th class="p-2 border w-16">Kesehatan</th>
-            </tr>
-          </thead>
-          <tbody id="preview-excel-tbody"></tbody>
-        </table>
-      </div>
-
-      <div class="px-5 py-3 bg-slate-50 border-t flex flex-wrap justify-between items-center gap-2">
-        <span class="text-xs text-slate-500">Perubahan otomatis tersimpan saat diketik.</span>
-        <div class="flex gap-2">
-          <button onclick="closePreviewExcelModal()" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700">
-            Tutup
-          </button>
-          <button onclick="exportStyledExcel()" class="px-5 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 shadow">
-            <i class="fa-solid fa-file-excel"></i> Cetak / Download Excel Resmi (.xlsx)
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -509,6 +609,12 @@
     let isPanitia = false;
     let currentBuktiBase64 = "";
     let currentFotoBase64 = "";
+
+    // State khusus Upload Kolektif Pelatih
+    let kolektifRows = [];
+    let kolektifFotoMap = {};
+    let kolektifBuktiBase64 = "";
+
     let settings = JSON.parse(localStorage.getItem("ukt_settings")) || {
       panitia: "Panitia UKT PIMDA 156 Batam",
       pimpinan: "Pimpinan Daerah 156 Tapak Suci Kota Batam",
@@ -519,6 +625,7 @@
       ttd: ""
     };
     let pesertaList = JSON.parse(localStorage.getItem("ukt_peserta")) || [];
+    let exportHistory = JSON.parse(localStorage.getItem("ukt_export_history")) || [];
     let soalList = JSON.parse(localStorage.getItem("ukt_soal")) || [
       { id: 1, kategori: "Al-Islam / Ke-Muhammadiyahan", tanya: "Muhammadiyah didirikan oleh K.H. Ahmad Dahlan pada tahun?", a: "1912", b: "1926", c: "1945", d: "1963", kunci: "A" },
       { id: 2, kategori: "Pengetahuan Organisasi", tanya: "Tapak Suci Putera Muhammadiyah resmi didirikan pada tanggal?", a: "31 Juli 1963", b: "18 November 1912", c: "17 Agustus 1945", d: "10 November 1963", kunci: "A" }
@@ -528,7 +635,7 @@
       applySettingsUI();
       generateShareLinks();
       renderKategoriCards();
-      renderTabelPeserta();
+      renderPanitiaTables();
 
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode");
@@ -538,6 +645,9 @@
 
     function applySettingsUI() {
       document.getElementById("display-panitia").textContent = settings.panitia;
+      document.getElementById("doc-tempat-ukt").textContent = settings.tempatUkt;
+      document.getElementById("doc-pimpinan-nama").textContent = settings.pimpinan;
+      document.getElementById("doc-stamp-img").src = settings.ttd || generateDefaultStampBase64();
       if (settings.qris) {
         document.getElementById("qris-img").src = settings.qris;
         document.getElementById("qris-img").classList.remove("hidden");
@@ -546,7 +656,7 @@
     }
 
     function switchTab(tab) {
-      ["daftar", "ujian", "share", "panitia"].forEach(t => {
+      ["daftar", "panitia", "ujian", "share"].forEach(t => {
         document.getElementById("view-" + t).classList.add("hidden");
         const btn = document.getElementById("tab-" + t);
         if (btn) btn.classList.remove("tab-active");
@@ -554,12 +664,33 @@
       document.getElementById("view-" + tab).classList.remove("hidden");
       const activeBtn = document.getElementById("tab-" + tab);
       if (activeBtn) activeBtn.classList.add("tab-active");
+      if (tab === "panitia") renderPanitiaTables();
+    }
+
+    function switchDaftarMode(mode) {
+      const isSatuan = mode === "satuan";
+      document.getElementById("form-peserta").classList.toggle("hidden", !isSatuan);
+      document.getElementById("form-kolektif").classList.toggle("hidden", isSatuan);
+      document.getElementById("btn-mode-satuan").classList.toggle("subtab-active", isSatuan);
+      document.getElementById("btn-mode-satuan").classList.toggle("text-slate-600", !isSatuan);
+      document.getElementById("btn-mode-kolektif").classList.toggle("subtab-active", !isSatuan);
+      document.getElementById("btn-mode-kolektif").classList.toggle("text-slate-600", isSatuan);
+    }
+
+    function switchPanitiaSub(sub) {
+      const isSebelum = sub === "sebelum";
+      document.getElementById("panitia-sebelum").classList.toggle("hidden", !isSebelum);
+      document.getElementById("panitia-sesudah").classList.toggle("hidden", isSebelum);
+      document.getElementById("sub-sebelum").classList.toggle("subtab-active", isSebelum);
+      document.getElementById("sub-sebelum").classList.toggle("text-slate-600", !isSebelum);
+      document.getElementById("sub-sesudah").classList.toggle("subtab-active", !isSebelum);
+      document.getElementById("sub-sesudah").classList.toggle("text-slate-600", isSebelum);
+      renderPanitiaTables();
     }
 
     function toggleBuktiField() {
       const status = document.querySelector('input[name="statusBayar"]:checked').value;
-      const wrap = document.getElementById("wrap-bukti-bayar");
-      wrap.style.opacity = status === "Sudah Bayar" ? "1" : "0.5";
+      document.getElementById("wrap-bukti-bayar").style.opacity = status === "Sudah Bayar" ? "1" : "0.5";
     }
 
     // ==================== AUTH PANITIA ====================
@@ -574,6 +705,8 @@
       if (inputPin === settings.pin) {
         isPanitia = true;
         updateAuthUI();
+        switchTab("panitia");
+        switchPanitiaSub("sebelum");
         alert("Berhasil login sebagai Panitia!");
       } else if (inputPin !== null) {
         alert("PIN salah!");
@@ -583,13 +716,13 @@
     function updateAuthUI() {
       document.getElementById("auth-label").textContent = isPanitia ? "Logout Panitia" : "Login Panitia";
       document.getElementById("btn-settings").classList.toggle("hidden", !isPanitia);
-      document.getElementById("btn-export-all").classList.toggle("hidden", !isPanitia);
+      // Pemisahan tampilan: Form Daftar hanya untuk Pelatih/Peserta/Ortu, Panel Panitia hanya untuk Panitia
+      document.getElementById("tab-daftar").classList.toggle("hidden", isPanitia);
       document.getElementById("tab-panitia").classList.toggle("hidden", !isPanitia);
-      document.getElementById("panitia-only-nilai-box").classList.toggle("hidden", !isPanitia);
       document.getElementById("panitia-soal-tools").classList.toggle("hidden", !isPanitia);
     }
 
-    // ==================== PESERTA, FOTO & BUKTI BAYAR ====================
+    // ==================== PENDAFTARAN 1 SISWA ====================
     function previewFile(e, type) {
       const file = e.target.files[0];
       if (!file) return;
@@ -610,15 +743,12 @@
 
     function simpanPeserta(e) {
       e.preventDefault();
-      const editId = document.getElementById("edit-peserta-id").value;
-      const existing = editId ? pesertaList.find(p => p.id == editId) : null;
       const statusBayar = document.querySelector('input[name="statusBayar"]:checked').value;
-
       const namaVal = document.getElementById("p-nama").value.trim();
       const cabangVal = document.getElementById("p-cabang").value.trim();
 
-      const data = {
-        id: editId ? Number(editId) : Date.now(),
+      pesertaList.push({
+        id: Date.now(),
         nama: namaVal,
         tempat: document.getElementById("p-tempat").value.trim(),
         tgl: document.getElementById("p-tgl").value.trim(),
@@ -631,40 +761,22 @@
         tingkatAwal: document.getElementById("p-tingkat-awal").value,
         tingkatTujuan: document.getElementById("p-tingkat-tujuan").value,
         statusBayar: statusBayar,
-        foto: currentFotoBase64 || (existing?.foto || ""),
-        bukti: currentBuktiBase64 || (existing?.bukti || ""),
-        aik: isPanitia ? document.getElementById("n-aik").value : (existing?.aik || ""),
-        silat: isPanitia ? document.getElementById("n-silat").value : (existing?.silat || ""),
-        org: isPanitia ? document.getElementById("n-org").value : (existing?.org || ""),
-        fisik: isPanitia ? document.getElementById("n-fisik").value : (existing?.fisik || ""),
-        kesehatan: isPanitia ? document.getElementById("n-kesehatan").value : (existing?.kesehatan || ""),
-        penguji: isPanitia ? document.getElementById("n-penguji").value : (existing?.penguji || ""),
-        catatan: isPanitia ? document.getElementById("n-catatan").value : (existing?.catatan || "")
-      };
+        foto: currentFotoBase64,
+        bukti: currentBuktiBase64,
+        aik: "", silat: "", org: "", fisik: "", kesehatan: ""
+      });
 
-      if (editId) {
-        const idx = pesertaList.findIndex(p => p.id == editId);
-        if (idx > -1) pesertaList[idx] = data;
-      } else {
-        pesertaList.push(data);
-      }
       localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
       document.getElementById("form-peserta").reset();
-      document.getElementById("edit-peserta-id").value = "";
       document.getElementById("bukti-preview-box").classList.add("hidden");
       document.getElementById("foto-preview-box").classList.add("hidden");
       currentBuktiBase64 = "";
       currentFotoBase64 = "";
-      renderTabelPeserta();
 
-      if (!isPanitia) {
-        document.getElementById("ujian-nama").value = namaVal;
-        document.getElementById("ujian-cabang").value = cabangVal;
-        alert(`Pendaftaran berhasil disimpan (Status: ${statusBayar})! Anda sekarang diarahkan ke Beranda Soal Ujian UKT.`);
-        switchTab("ujian");
-      } else {
-        alert("Data peserta & nilai berhasil disimpan!");
-      }
+      document.getElementById("ujian-nama").value = namaVal;
+      document.getElementById("ujian-cabang").value = cabangVal;
+      alert(`Pendaftaran berhasil disimpan (Status: ${statusBayar})! Anda sekarang diarahkan ke Beranda Soal Ujian UKT.`);
+      switchTab("ujian");
     }
 
     function kirimKeWAPanitia() {
@@ -676,71 +788,266 @@
       window.open(`https://wa.me/${settings.wa}?text=${pesan}`, "_blank");
     }
 
-    function renderTabelPeserta() {
-      const tbody = document.getElementById("tabel-peserta");
-      if (!pesertaList.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data peserta.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = pesertaList.map((p, i) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3">${i + 1}</td>
-          <td class="p-3">
-            <div class="font-bold">${p.nama} (${p.jk || "PA"})</div>
-            <div class="text-slate-500">${p.tempat || "-"}, ${p.tgl || "-"}</div>
-            <div class="text-slate-500">Ortu: ${p.ortu || "-"} • WA: ${p.wa || "-"}</div>
-          </td>
-          <td class="p-3">
-            <div class="font-semibold">${p.cabang || "-"} (Masuk: ${p.tahunMasuk || "-"})</div>
-            <div class="text-red-700 font-bold">${p.tingkatTujuan || "-"}</div>
-          </td>
-          <td class="p-3 space-y-1">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.statusBayar === "Sudah Bayar" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${p.statusBayar || "Belum Bayar"}</span>
-            <div>${p.bukti ? `<a href="${p.bukti}" target="_blank" class="text-blue-600 underline font-semibold">Lihat Bukti</a>` : `<span class="text-slate-400">Tanpa Bukti</span>`}</div>
-          </td>
-          <td class="p-3 font-mono">${p.aik || "-"} / ${p.silat || "-"} / ${p.org || "-"} / ${p.fisik || "-"} / ${p.kesehatan || "-"}</td>
-          <td class="p-3 text-center space-x-1">
-            <button onclick="editPeserta(${p.id})" class="bg-amber-100 text-amber-800 px-2 py-1 rounded font-bold">Nilai/Edit</button>
-            <button onclick="hapusPeserta(${p.id})" class="bg-red-100 text-red-700 px-2 py-1 rounded font-bold">Hapus</button>
-          </td>
-        </tr>
-      `).join("");
+    // ==================== PENDAFTARAN KOLEKTIF (BANYAK SISWA) ====================
+    function bacaExcelKolektif(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(ev.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        kolektifRows = rows.filter(r => r.Nama || r["NAMA SISWA"] || r["NAMA LENGKAP SISWA"]).map(r => ({
+          nama: String(r.Nama || r["NAMA SISWA"] || r["NAMA LENGKAP SISWA"] || "").trim(),
+          tempat: String(r.TempatLahir || r["TEMPAT LAHIR"] || "-").trim(),
+          tgl: String(r.TanggalLahir || r["TANGGAL,BULAN,TAHUN LAHIR"] || "-").trim(),
+          jk: String(r.JK || r["JENIS KELAMIN"] || "PA").trim(),
+          cabang: String(r.Cabang || r["NAMA CABANG LATIHAN"] || "-").trim(),
+          tahunMasuk: String(r.TahunMasuk || r["TAHUN MASUK TS"] || "").trim(),
+          tingkatTujuan: String(r.TingkatTujuan || r["UJIAN KE TINGKAT BERAPA"] || "DASAR KE MC 1").trim(),
+          alamat: String(r.Alamat || "-").trim(),
+          ortu: String(r.NamaOrangTua || "-").trim(),
+          wa: String(r.WA || "-").trim()
+        }));
+        document.getElementById("k-excel-info").textContent = `${kolektifRows.length} siswa terbaca dari file Excel.`;
+        renderPreviewKolektif();
+      };
+      reader.readAsBinaryString(file);
     }
 
-    function editPeserta(id) {
-      const p = pesertaList.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("edit-peserta-id").value = p.id;
-      document.getElementById("p-nama").value = p.nama || "";
-      document.getElementById("p-tempat").value = p.tempat || "";
-      document.getElementById("p-tgl").value = p.tgl || "";
-      document.getElementById("p-jk").value = p.jk || "PA";
-      document.getElementById("p-cabang").value = p.cabang || "";
-      document.getElementById("p-tahun-masuk").value = p.tahunMasuk || "";
-      document.getElementById("p-alamat").value = p.alamat || "";
-      document.getElementById("p-ortu").value = p.ortu || "";
-      document.getElementById("p-wa").value = p.wa || "";
-      document.getElementById("p-tingkat-awal").value = p.tingkatAwal || "DASAR";
-      document.getElementById("p-tingkat-tujuan").value = p.tingkatTujuan || "DASAR KE MC 1";
-      const radio = document.querySelector(`input[name="statusBayar"][value="${p.statusBayar || "Sudah Bayar"}"]`);
-      if (radio) radio.checked = true;
-      document.getElementById("p-setuju").checked = true;
-      document.getElementById("n-aik").value = p.aik || "";
-      document.getElementById("n-silat").value = p.silat || "";
-      document.getElementById("n-org").value = p.org || "";
-      document.getElementById("n-fisik").value = p.fisik || "";
-      document.getElementById("n-kesehatan").value = p.kesehatan || "";
-      document.getElementById("n-penguji").value = p.penguji || "";
-      document.getElementById("n-catatan").value = p.catatan || "";
-      switchTab("daftar");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function bacaFotoKolektif(e) {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      kolektifFotoMap = {};
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const cleanName = file.name.replace(/\.[^/.]+$/, "").toLowerCase().trim();
+          kolektifFotoMap[cleanName] = ev.target.result;
+          loaded++;
+          if (loaded === files.length) {
+            document.getElementById("k-foto-info").textContent = `${loaded} pas foto berhasil dimuat & siap dipasangkan.`;
+            renderPreviewKolektif();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    function hapusPeserta(id) {
-      if (!confirm("Hapus data peserta ini?")) return;
-      pesertaList = pesertaList.filter(p => p.id !== id);
+    function bacaBuktiKolektif(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        kolektifBuktiBase64 = ev.target.result;
+        document.getElementById("k-bukti-preview-img").src = kolektifBuktiBase64;
+        document.getElementById("k-bukti-preview-box").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function cariFotoCocok(namaSiswa) {
+      const target = (namaSiswa || "").toLowerCase().trim();
+      if (!target) return "";
+      if (kolektifFotoMap[target]) return kolektifFotoMap[target];
+      const key = Object.keys(kolektifFotoMap).find(k => target.includes(k) || k.includes(target));
+      return key ? kolektifFotoMap[key] : "";
+    }
+
+    function renderPreviewKolektif() {
+      const wrap = document.getElementById("k-preview-wrap");
+      if (!kolektifRows.length) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      document.getElementById("k-count").textContent = kolektifRows.length;
+      document.getElementById("k-preview-tbody").innerHTML = kolektifRows.map((r, i) => {
+        const foto = cariFotoCocok(r.nama);
+        return `
+          <tr>
+            <td class="p-2">${i + 1}</td>
+            <td class="p-2 font-bold">${r.nama}</td>
+            <td class="p-2">${r.cabang}</td>
+            <td class="p-2">${r.tingkatTujuan}</td>
+            <td class="p-2">${foto ? '<span class="text-emerald-700 font-bold">Cocok</span>' : '<span class="text-slate-400">-</span>'}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function simpanKolektif() {
+      if (!kolektifRows.length) return alert("Upload file Excel daftar siswa terlebih dahulu!");
+      const statusBayar = document.querySelector('input[name="kStatusBayar"]:checked').value;
+      kolektifRows.forEach(r => {
+        pesertaList.push({
+          id: Date.now() + Math.random(),
+          ...r,
+          tingkatAwal: "DASAR",
+          statusBayar: statusBayar,
+          foto: cariFotoCocok(r.nama),
+          bukti: kolektifBuktiBase64,
+          aik: "", silat: "", org: "", fisik: "", kesehatan: ""
+        });
+      });
       localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
-      renderTabelPeserta();
+      const jml = kolektifRows.length;
+      kolektifRows = [];
+      kolektifFotoMap = {};
+      kolektifBuktiBase64 = "";
+      document.getElementById("k-excel").value = "";
+      document.getElementById("k-fotos").value = "";
+      document.getElementById("k-bukti").value = "";
+      document.getElementById("k-bukti-preview-box").classList.add("hidden");
+      document.getElementById("k-preview-wrap").classList.add("hidden");
+      document.getElementById("k-excel-info").textContent = "Belum ada file Excel dipilih.";
+
+      alert(`${jml} siswa berhasil didaftarkan secara kolektif (Status: ${statusBayar})! Silakan lanjut ke Beranda Soal UKT.`);
+      switchTab("ujian");
+    }
+
+    function kirimKolektifWA() {
+      const statusBayar = document.querySelector('input[name="kStatusBayar"]:checked').value;
+      const pesan = `Assalamu'alaikum Panitia UKT Tapak Suci PIMDA 156 Batam.%0ASaya telah mengunggah pendaftaran kolektif peserta UKT (Status Pembayaran: ${statusBayar}). Mohon dicek.`;
+      window.open(`https://wa.me/${settings.wa}?text=${pesan}`, "_blank");
+    }
+
+    // ==================== PANEL PANITIA: SEBELUM & SESUDAH KE EXCEL ====================
+    function renderPanitiaTables() {
+      // 1. Render Tabel SEBELUM ke Excel (Editable)
+      const tbodyEdit = document.getElementById("tabel-panitia-edit");
+      if (!pesertaList.length) {
+        tbodyEdit.innerHTML = `<tr><td colspan="16" class="p-6 text-center text-slate-400">Belum ada data peserta.</td></tr>`;
+      } else {
+        tbodyEdit.innerHTML = pesertaList.map((p, idx) => `
+          <tr class="hover:bg-amber-50/40">
+            <td class="p-1.5 border text-center font-bold">${idx + 1}</td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.nama)}" oninput="updateField(${idx}, 'nama', this.value)" class="w-full px-1 py-1 outline-none" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tempat)}" oninput="updateField(${idx}, 'tempat', this.value)" class="w-full px-1 py-1 outline-none" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tgl)}" oninput="updateField(${idx}, 'tgl', this.value)" class="w-full px-1 py-1 outline-none" /></td>
+            <td class="p-1 border">
+              <select onchange="updateField(${idx}, 'jk', this.value)" class="bg-transparent outline-none">
+                <option value="PA" ${p.jk === "PA" ? "selected" : ""}>PA</option>
+                <option value="PI" ${p.jk === "PI" ? "selected" : ""}>PI</option>
+              </select>
+            </td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.cabang)}" oninput="updateField(${idx}, 'cabang', this.value)" class="w-full px-1 py-1 outline-none" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tahunMasuk)}" oninput="updateField(${idx}, 'tahunMasuk', this.value)" class="w-full px-1 py-1 text-center outline-none" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tingkatTujuan)}" oninput="updateField(${idx}, 'tingkatTujuan', this.value)" class="w-full px-1 py-1 outline-none" /></td>
+            <td class="p-1 border">
+              <select onchange="updateField(${idx}, 'statusBayar', this.value)" class="bg-transparent outline-none font-semibold ${p.statusBayar === "Sudah Bayar" ? "text-emerald-700" : "text-amber-700"}">
+                <option value="Sudah Bayar" ${p.statusBayar === "Sudah Bayar" ? "selected" : ""}>Sudah Bayar</option>
+                <option value="Belum Bayar" ${p.statusBayar !== "Sudah Bayar" ? "selected" : ""}>Belum Bayar</option>
+              </select>
+            </td>
+            <td class="p-1.5 border text-[11px] space-y-0.5">
+              <div>${p.foto ? `<a href="${p.foto}" target="_blank" class="text-emerald-600 underline font-semibold">Pas Foto</a>` : `<span class="text-slate-400">No Foto</span>`}</div>
+              <div>${p.bukti ? `<a href="${p.bukti}" target="_blank" class="text-blue-600 underline font-semibold">Bukti Bayar</a>` : `<span class="text-slate-400">No Bukti</span>`}</div>
+            </td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.aik ?? ""}" oninput="updateField(${idx}, 'aik', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.silat ?? ""}" oninput="updateField(${idx}, 'silat', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.org ?? ""}" oninput="updateField(${idx}, 'org', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.fisik ?? ""}" oninput="updateField(${idx}, 'fisik', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.kesehatan ?? ""}" oninput="updateField(${idx}, 'kesehatan', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border text-center">
+              <button onclick="hapusPesertaIdx(${idx})" class="text-red-600 hover:text-red-800 px-1.5 py-1"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      // 2. Render Tabel SESUDAH ke Excel (Pratinjau Dokumen Resmi)
+      const tbodySesudah = document.getElementById("tabel-sesudah-excel");
+      if (!pesertaList.length) {
+        tbodySesudah.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400 border border-slate-300">Belum ada data peserta.</td></tr>`;
+      } else {
+        tbodySesudah.innerHTML = pesertaList.map((p, idx) => `
+          <tr class="text-center">
+            <td class="p-1.5 border border-slate-300">${idx + 1}</td>
+            <td class="p-1.5 border border-slate-300 text-left font-semibold">${escapeHtml((p.nama || "").toUpperCase())}</td>
+            <td class="p-1.5 border border-slate-300">${escapeHtml((p.tempat || "").toUpperCase())}</td>
+            <td class="p-1.5 border border-slate-300">${escapeHtml(p.tgl || "")}</td>
+            <td class="p-1.5 border border-slate-300">${escapeHtml(p.jk || "PA")}</td>
+            <td class="p-1.5 border border-slate-300 text-left">${escapeHtml((p.cabang || "").toUpperCase())}</td>
+            <td class="p-1.5 border border-slate-300">${escapeHtml(p.tahunMasuk || "")}</td>
+            <td class="p-1.5 border border-slate-300">${escapeHtml((p.tingkatTujuan || "").toUpperCase())}</td>
+            <td class="p-1.5 border border-slate-300">${escapeHtml(p.statusBayar || "Belum Bayar")}</td>
+            <td class="p-1.5 border border-slate-300 font-mono">${p.aik ?? ""}</td>
+            <td class="p-1.5 border border-slate-300 font-mono">${p.silat ?? ""}</td>
+            <td class="p-1.5 border border-slate-300 font-mono">${p.org ?? ""}</td>
+            <td class="p-1.5 border border-slate-300 font-mono">${p.fisik ?? ""}</td>
+            <td class="p-1.5 border border-slate-300 font-mono">${p.kesehatan ?? ""}</td>
+          </tr>
+        `).join("");
+      }
+
+      // 3. Render Riwayat Cetak Excel
+      const riwayatEl = document.getElementById("riwayat-excel-list");
+      if (!exportHistory.length) {
+        riwayatEl.innerHTML = `<p class="text-slate-400">Belum ada riwayat cetak Excel. Klik tombol <b>Cetak &amp; Download Excel Resmi</b> untuk mencetak.</p>`;
+      } else {
+        riwayatEl.innerHTML = exportHistory.slice(0, 5).map(h => `
+          <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
+            <span><i class="fa-solid fa-file-excel text-emerald-700 mr-1"></i> <b>${h.fileName}</b> (${h.jumlah} peserta)</span>
+            <span class="text-slate-500">${h.waktu}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function updateField(idx, field, val) {
+      if (!pesertaList[idx]) return;
+      pesertaList[idx][field] = val;
+      localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
+    }
+
+    function tambahBarisKosongPanitia() {
+      pesertaList.push({
+        id: Date.now(), nama: "", tempat: "BATAM", tgl: "", jk: "PA", cabang: "",
+        tahunMasuk: "2026", tingkatTujuan: "DASAR KE MC 1", statusBayar: "Belum Bayar",
+        foto: "", bukti: "", aik: "", silat: "", org: "", fisik: "", kesehatan: ""
+      });
+      localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
+      renderPanitiaTables();
+    }
+
+    function hapusPesertaIdx(idx) {
+      if (!confirm("Hapus baris siswa ini?")) return;
+      pesertaList.splice(idx, 1);
+      localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
+      renderPanitiaTables();
+    }
+
+    function uploadPesertaPanitia(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(ev.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        rows.forEach(r => {
+          const nama = r.Nama || r["NAMA SISWA"] || r["NAMA LENGKAP SISWA"];
+          if (nama) {
+            pesertaList.push({
+              id: Date.now() + Math.random(),
+              nama: String(nama).trim(),
+              tempat: String(r.TempatLahir || r["TEMPAT LAHIR"] || "-").trim(),
+              tgl: String(r.TanggalLahir || r["TANGGAL,BULAN,TAHUN LAHIR"] || "-").trim(),
+              jk: String(r.JK || r["JENIS KELAMIN"] || "PA").trim(),
+              cabang: String(r.Cabang || r["NAMA CABANG LATIHAN"] || "-").trim(),
+              tahunMasuk: String(r.TahunMasuk || r["TAHUN MASUK TS"] || "").trim(),
+              tingkatTujuan: String(r.TingkatTujuan || r["UJIAN KE TINGKAT BERAPA"] || "DASAR KE MC 1").trim(),
+              statusBayar: String(r.StatusBayar || "Belum Bayar").trim(),
+              foto: "", bukti: "", aik: "", silat: "", org: "", fisik: "", kesehatan: ""
+            });
+          }
+        });
+        localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
+        renderPanitiaTables();
+        alert(`${rows.length} data peserta berhasil diimpor!`);
+      };
+      reader.readAsBinaryString(file);
     }
 
     // ==================== SOAL UJIAN UKT ====================
@@ -827,21 +1134,19 @@
       });
       const skor = Math.round((benar / ujianAktifSoal.length) * 100);
 
-      // Simpan otomatis ke data peserta jika nama cocok
       const nama = document.getElementById("ujian-nama").value.trim().toLowerCase();
       const katObj = KATEGORI_LIST.find(k => k.nama === ujianAktifKategori);
       const peserta = pesertaList.find(p => (p.nama || "").toLowerCase() === nama);
       if (peserta && katObj) {
         peserta[katObj.field] = skor;
         localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
-        renderTabelPeserta();
       }
 
       alert(`Ujian Selesai!\nMateri: ${ujianAktifKategori}\nBenar: ${benar} dari ${ujianAktifSoal.length}\nSkor: ${skor}`);
       batalUjian();
     }
 
-    // ==================== TEMPLATE & UPLOAD MASSAL ====================
+    // ==================== TEMPLATE EXCEL ====================
     function downloadTemplatePeserta() {
       const ws = XLSX.utils.json_to_sheet([
         {
@@ -852,48 +1157,14 @@
           Cabang: "SEI BEDUK",
           TahunMasuk: "2024",
           TingkatTujuan: "DASAR KE MC 1",
-          StatusBayar: "Sudah Bayar",
           Alamat: "Perum Bukit Kemuning, Batam",
           NamaOrangTua: "Bapak Budi",
           WA: "081234567890"
         }
       ]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Template_Peserta");
-      XLSX.writeFile(wb, "Template_Upload_Peserta_UKT.xlsx");
-    }
-
-    function uploadPesertaMassal(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const wb = XLSX.read(ev.target.result, { type: "binary" });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        rows.forEach(r => {
-          if (r.Nama) {
-            pesertaList.push({
-              id: Date.now() + Math.random(),
-              nama: r.Nama,
-              tempat: r.TempatLahir || "-",
-              tgl: r.TanggalLahir || "-",
-              jk: r.JK || "PA",
-              cabang: r.Cabang || "-",
-              tahunMasuk: r.TahunMasuk || "",
-              tingkatTujuan: r.TingkatTujuan || "DASAR KE MC 1",
-              statusBayar: r.StatusBayar || "Belum Bayar",
-              alamat: r.Alamat || "-",
-              ortu: r.NamaOrangTua || "-",
-              wa: String(r.WA || "-"),
-              foto: "", bukti: ""
-            });
-          }
-        });
-        localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
-        renderTabelPeserta();
-        alert(`${rows.length} data peserta berhasil diunggah!`);
-      };
-      reader.readAsBinaryString(file);
+      XLSX.utils.book_append_sheet(wb, ws, "Form_Kolektif_UKT");
+      XLSX.writeFile(wb, "Form_Excel_Pendaftaran_Kolektif_UKT.xlsx");
     }
 
     function downloadTemplateSoal() {
@@ -929,62 +1200,12 @@
       reader.readAsBinaryString(file);
     }
 
-    // ==================== PREVIEW & EXPORT EXCEL RESMI + TTD & STEMPEL ====================
-    function openPreviewExcelModal() {
-      const tbody = document.getElementById("preview-excel-tbody");
-      if (!pesertaList.length) {
-        tbody.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400">Belum ada data peserta untuk dicetak.</td></tr>`;
-      } else {
-        tbody.innerHTML = pesertaList.map((p, idx) => `
-          <tr class="hover:bg-amber-50/40">
-            <td class="p-1.5 border text-center font-bold">${idx + 1}</td>
-            <td class="p-1 border"><input type="text" value="${p.nama || ""}" oninput="updatePreviewField(${idx}, 'nama', this.value)" class="w-full px-1 py-1 outline-none" /></td>
-            <td class="p-1 border"><input type="text" value="${p.tempat || ""}" oninput="updatePreviewField(${idx}, 'tempat', this.value)" class="w-full px-1 py-1 outline-none" /></td>
-            <td class="p-1 border"><input type="text" value="${p.tgl || ""}" oninput="updatePreviewField(${idx}, 'tgl', this.value)" class="w-full px-1 py-1 outline-none" /></td>
-            <td class="p-1 border">
-              <select onchange="updatePreviewField(${idx}, 'jk', this.value)" class="bg-transparent outline-none">
-                <option value="PA" ${p.jk === "PA" ? "selected" : ""}>PA</option>
-                <option value="PI" ${p.jk === "PI" ? "selected" : ""}>PI</option>
-              </select>
-            </td>
-            <td class="p-1 border"><input type="text" value="${p.cabang || ""}" oninput="updatePreviewField(${idx}, 'cabang', this.value)" class="w-full px-1 py-1 outline-none" /></td>
-            <td class="p-1 border"><input type="text" value="${p.tahunMasuk || ""}" oninput="updatePreviewField(${idx}, 'tahunMasuk', this.value)" class="w-full px-1 py-1 text-center outline-none" /></td>
-            <td class="p-1 border"><input type="text" value="${p.tingkatTujuan || ""}" oninput="updatePreviewField(${idx}, 'tingkatTujuan', this.value)" class="w-full px-1 py-1 outline-none" /></td>
-            <td class="p-1 border">
-              <select onchange="updatePreviewField(${idx}, 'statusBayar', this.value)" class="bg-transparent outline-none">
-                <option value="Sudah Bayar" ${p.statusBayar === "Sudah Bayar" ? "selected" : ""}>Sudah Bayar</option>
-                <option value="Belum Bayar" ${p.statusBayar !== "Sudah Bayar" ? "selected" : ""}>Belum Bayar</option>
-              </select>
-            </td>
-            <td class="p-1 border"><input type="number" step="0.01" value="${p.aik || ""}" oninput="updatePreviewField(${idx}, 'aik', this.value)" class="w-full px-1 py-1 text-center outline-none" /></td>
-            <td class="p-1 border"><input type="number" step="0.01" value="${p.silat || ""}" oninput="updatePreviewField(${idx}, 'silat', this.value)" class="w-full px-1 py-1 text-center outline-none" /></td>
-            <td class="p-1 border"><input type="number" step="0.01" value="${p.org || ""}" oninput="updatePreviewField(${idx}, 'org', this.value)" class="w-full px-1 py-1 text-center outline-none" /></td>
-            <td class="p-1 border"><input type="number" step="0.01" value="${p.fisik || ""}" oninput="updatePreviewField(${idx}, 'fisik', this.value)" class="w-full px-1 py-1 text-center outline-none" /></td>
-            <td class="p-1 border"><input type="number" step="0.01" value="${p.kesehatan || ""}" oninput="updatePreviewField(${idx}, 'kesehatan', this.value)" class="w-full px-1 py-1 text-center outline-none" /></td>
-          </tr>
-        `).join("");
-      }
-      document.getElementById("modal-preview-excel").classList.remove("hidden");
-    }
-
-    function updatePreviewField(index, field, value) {
-      if (!pesertaList[index]) return;
-      pesertaList[index][field] = value;
-      localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
-      renderTabelPeserta();
-    }
-
-    function closePreviewExcelModal() {
-      document.getElementById("modal-preview-excel").classList.add("hidden");
-    }
-
+    // ==================== EXPORT EXCEL RESMI + TTD & STEMPEL ====================
     function generateDefaultStampBase64() {
       const c = document.createElement("canvas");
-      c.width = 260;
-      c.height = 140;
+      c.width = 260; c.height = 140;
       const ctx = c.getContext("2d");
 
-      // Stempel bulat PIMDA 156 (biru/ungu khas stempel resmi)
       ctx.save();
       ctx.translate(80, 70);
       ctx.strokeStyle = "rgba(30, 58, 138, 0.85)";
@@ -994,20 +1215,14 @@
       ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
 
       ctx.fillStyle = "rgba(30, 58, 138, 0.9)";
-      ctx.font = "bold 9px Arial";
-      ctx.textAlign = "center";
+      ctx.font = "bold 9px Arial"; ctx.textAlign = "center";
       ctx.fillText("PIMPINAN DAERAH 156", 0, -24);
-      ctx.font = "bold 11px Arial";
-      ctx.fillText("TAPAK SUCI", 0, -4);
-      ctx.font = "bold 8px Arial";
-      ctx.fillText("PUTERA MUHAMMADIYAH", 0, 12);
-      ctx.font = "bold 9px Arial";
-      ctx.fillText("KOTA BATAM", 0, 28);
+      ctx.font = "bold 11px Arial"; ctx.fillText("TAPAK SUCI", 0, -4);
+      ctx.font = "bold 8px Arial"; ctx.fillText("PUTERA MUHAMMADIYAH", 0, 12);
+      ctx.font = "bold 9px Arial"; ctx.fillText("KOTA BATAM", 0, 28);
       ctx.restore();
 
-      // Goresan TTD digital di sebelah stempel
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(115, 95);
       ctx.bezierCurveTo(135, 35, 165, 110, 195, 50);
@@ -1021,7 +1236,6 @@
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet("REKAP_NILAI_UKT");
 
-      // Kop Surat Resmi
       const kop = [
         "PIMPINAN DAERAH 156",
         "PERGURUAN SENI BELA DIRI INDONESIA",
@@ -1038,23 +1252,18 @@
         cell.alignment = { horizontal: "center", vertical: "middle" };
       });
 
-      // Header Tabel (Baris 7 & 8)
       const headersLeft = ["No.", "NAMA SISWA", "TEMPAT LAHIR", "TANGGAL, BULAN, TAHUN LAHIR", "JENIS KELAMIN", "NAMA CABANG LATIHAN", "TAHUN MASUK TS", "UJIAN KE TINGKAT BERAPA", "STATUS BAYAR"];
       headersLeft.forEach((h, idx) => {
         const col = idx + 1;
         ws.mergeCells(7, col, 8, col);
-        const cell = ws.getCell(7, col);
-        cell.value = h;
+        ws.getCell(7, col).value = h;
       });
 
       ws.mergeCells("J7:N7");
       ws.getCell("J7").value = "NILAI UJIAN";
       const subNilai = ["Al-Islam / Ke-Muhammadiyahan", "Ilmu Pencak Silat", "Pengetahuan Organisasi", "Pembinaan Fisik dan Mental", "Kesehatan Olahraga"];
-      subNilai.forEach((s, idx) => {
-        ws.getCell(8, 10 + idx).value = s;
-      });
+      subNilai.forEach((s, idx) => { ws.getCell(8, 10 + idx).value = s; });
 
-      // Styling Header
       [7, 8].forEach(r => {
         ws.getRow(r).height = 28;
         for (let c = 1; c <= 14; c++) {
@@ -1066,10 +1275,10 @@
         }
       });
 
-      // Isi Data Peserta
       pesertaList.forEach((p, idx) => {
         const rowNum = 9 + idx;
-        const rowVals = [
+        const row = ws.getRow(rowNum);
+        row.values = [
           idx + 1,
           (p.nama || "").toUpperCase(),
           (p.tempat || "").toUpperCase(),
@@ -1079,14 +1288,12 @@
           p.tahunMasuk || "",
           (p.tingkatTujuan || "").toUpperCase(),
           p.statusBayar || "Belum Bayar",
-          p.aik !== "" ? Number(p.aik) : "",
-          p.silat !== "" ? Number(p.silat) : "",
-          p.org !== "" ? Number(p.org) : "",
-          p.fisik !== "" ? Number(p.fisik) : "",
-          p.kesehatan !== "" ? Number(p.kesehatan) : ""
+          p.aik !== "" && p.aik !== undefined ? Number(p.aik) : "",
+          p.silat !== "" && p.silat !== undefined ? Number(p.silat) : "",
+          p.org !== "" && p.org !== undefined ? Number(p.org) : "",
+          p.fisik !== "" && p.fisik !== undefined ? Number(p.fisik) : "",
+          p.kesehatan !== "" && p.kesehatan !== undefined ? Number(p.kesehatan) : ""
         ];
-        const row = ws.getRow(rowNum);
-        row.values = rowVals;
         row.height = 20;
         for (let c = 1; c <= 14; c++) {
           const cell = ws.getCell(rowNum, c);
@@ -1096,14 +1303,12 @@
         }
       });
 
-      // Lebar Kolom
       ws.columns = [
         { width: 6 }, { width: 28 }, { width: 16 }, { width: 22 }, { width: 10 },
         { width: 20 }, { width: 14 }, { width: 20 }, { width: 14 },
         { width: 16 }, { width: 14 }, { width: 16 }, { width: 16 }, { width: 15 }
       ];
 
-      // Blok Tanda Tangan & Stempel PIMDA 156
       const signStart = 9 + pesertaList.length + 2;
       ws.mergeCells(`J${signStart}:N${signStart}`);
       ws.getCell(`J${signStart}`).value = "Batam, 20 Desember 2026";
@@ -1114,7 +1319,6 @@
       ws.getCell(`J${signStart + 1}`).font = { bold: true, size: 10 };
       ws.getCell(`J${signStart + 1}`).alignment = { horizontal: "center", wrapText: true };
 
-      // Sisipkan Gambar Stempel + TTD
       const stampBase64 = settings.ttd || generateDefaultStampBase64();
       const imgId = wb.addImage({ base64: stampBase64, extension: "png" });
       ws.addImage(imgId, {
@@ -1127,23 +1331,29 @@
       ws.getCell(`J${signStart + 7}`).font = { bold: true, underline: true, size: 10 };
       ws.getCell(`J${signStart + 7}`).alignment = { horizontal: "center" };
 
-      // Sheet 2: Bank Soal
       const wsSoal = wb.addWorksheet("BANK_SOAL_UKT");
       wsSoal.addRow(["No", "Kategori", "Pertanyaan", "A", "B", "C", "D", "Kunci"]);
       soalList.forEach((s, idx) => {
         wsSoal.addRow([idx + 1, s.kategori, s.tanya, s.a, s.b, s.c, s.d, s.kunci]);
       });
 
-      // Download file .xlsx
+      const fileName = "REKAP_NILAI_UKT_PIMDA_156_BATAM_2026.xlsx";
       const buffer = await wb.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "REKAP_NILAI_UKT_PIMDA_156_BATAM_2026.xlsx";
+      a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
-      closePreviewExcelModal();
+
+      exportHistory.unshift({
+        fileName: fileName,
+        jumlah: pesertaList.length,
+        waktu: new Date().toLocaleString("id-ID")
+      });
+      localStorage.setItem("ukt_export_history", JSON.stringify(exportHistory));
+      switchPanitiaSub("sesudah");
     }
 
     // ==================== LINK & QR CODE ====================
