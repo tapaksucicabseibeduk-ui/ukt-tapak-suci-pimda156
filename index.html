@@ -368,7 +368,7 @@
     <p class="font-semibold text-slate-700">&copy; 2026 Khairul Nizam, S. Kom, K. Ma</p>
     <p class="mt-0.5">Aplikasi Formulir, Ujian &amp; Nilai UKT Tapak Suci PIMDA 156 Kota Batam</p>
   </footer>
-  
+
   <!-- MODAL PENGATURAN PANITIA -->
   <div id="modal-settings" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
@@ -575,7 +575,7 @@
           <td class="p-3">${p.tingkatAwal} → <b>${p.tingkatTujuan}</b></td>
           <td class="p-3 space-y-1">
             <div>${p.foto ? `<a href="${p.foto}" target="_blank" class="text-emerald-600 underline font-semibold">Pas Foto</a>` : `<span class="text-slate-400">No Foto</span>`}</div>
-            <div>${p.bukti ? `<a href="\${p.bukti}" target="_blank" class="text-blue-600 underline font-semibold">Bukti Bayar</a>` : `<span class="text-slate-400">No Bukti</span>`}</div>
+            <div>${p.bukti ? `<a href="${p.bukti}" target="_blank" class="text-blue-600 underline font-semibold">Bukti Bayar</a>` : `<span class="text-slate-400">No Bukti</span>`}</div>
           </td>
           <td class="p-3 font-mono">${p.aik || "-"}/${p.jurus || "-"}/${p.fisik || "-"}/${p.beladiri || "-"}/${p.sikap || "-"}<div class="text-[10px] text-slate-500">${p.penguji || ""}</div></td>
           <td class="p-3 text-center space-x-1">
@@ -662,4 +662,196 @@
     }
 
     function mulaiUjian(kategori) {
-      const nama = document.getElementBy
+      const nama = document.getElementById("ujian-nama").value.trim();
+      const cabang = document.getElementById("ujian-cabang").value.trim();
+      if (!nama || !cabang) return alert("Isi Nama Lengkap dan Cabang terlebih dahulu!");
+      ujianAktifSoal = soalList.filter(s => s.kategori === kategori);
+      if (!ujianAktifSoal.length) return alert("Belum ada soal pada kategori ini.");
+
+      ujianAktifKategori = kategori;
+      document.getElementById("ujian-beranda").classList.add("hidden");
+      document.getElementById("ujian-aktif").classList.remove("hidden");
+      document.getElementById("ujian-judul-kategori").textContent = kategori;
+      document.getElementById("ujian-info-peserta").textContent = `Peserta: ${nama} (${cabang})`;
+
+      document.getElementById("ujian-daftar-soal").innerHTML = ujianAktifSoal.map((s, idx) => `
+        <div class="p-4 border rounded-xl bg-slate-50 space-y-2">
+          <p class="font-semibold text-sm">${idx + 1}. ${s.tanya}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            ${["A", "B", "C", "D"].map(opt => `
+              <label class="flex items-center gap-2 p-2 bg-white border rounded-lg cursor-pointer hover:bg-red-50">
+                <input type="radio" name="q-${idx}" value="${opt}" />
+                <span><b>${opt}.</b> ${s[opt.toLowerCase()]}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function batalUjian() {
+      document.getElementById("ujian-aktif").classList.add("hidden");
+      document.getElementById("ujian-beranda").classList.remove("hidden");
+    }
+
+    function submitUjian() {
+      let benar = 0;
+      ujianAktifSoal.forEach((s, idx) => {
+        const pilih = document.querySelector(`input[name="q-${idx}"]:checked`);
+        if (pilih && pilih.value === s.kunci) benar++;
+      });
+      const skor = Math.round((benar / ujianAktifSoal.length) * 100);
+      alert(`Ujian Selesai!\nMateri: ${ujianAktifKategori}\nBenar: ${benar} dari ${ujianAktifSoal.length}\nSkor: ${skor}`);
+      batalUjian();
+    }
+
+    // ==================== EXCEL TEMPLATE, UPLOAD MASSAL & EXPORT ====================
+    function downloadTemplatePeserta() {
+      const ws = XLSX.utils.json_to_sheet([
+        {
+          Nama: "Ahmad Fauzi",
+          TTL: "Batam, 12 Mei 2012",
+          JenisKelamin: "Pria",
+          Cabang: "Sei Beduk",
+          Alamat: "Perum Bukit Kemuning Blok B, Batam",
+          NamaOrangTua: "Bapak Budi",
+          WA: "081234567890",
+          TingkatAwal: "Siswa Dasar",
+          TingkatTujuan: "Melati I"
+        }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Peserta");
+      XLSX.writeFile(wb, "Template_Upload_Peserta_UKT.xlsx");
+    }
+
+    function uploadPesertaMassal(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(ev.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        rows.forEach(r => {
+          if (r.Nama) {
+            pesertaList.push({
+              id: Date.now() + Math.random(),
+              nama: r.Nama,
+              ttl: r.TTL || "-",
+              jk: r.JenisKelamin || "Pria",
+              cabang: r.Cabang || "-",
+              alamat: r.Alamat || "-",
+              ortu: r.NamaOrangTua || "-",
+              wa: String(r.WA || "-"),
+              tingkatAwal: r.TingkatAwal || "Siswa Dasar",
+              tingkatTujuan: r.TingkatTujuan || "Melati I",
+              foto: "",
+              bukti: ""
+            });
+          }
+        });
+        localStorage.setItem("ukt_peserta", JSON.stringify(pesertaList));
+        renderTabelPeserta();
+        alert(`${rows.length} data peserta berhasil diunggah!`);
+      };
+      reader.readAsBinaryString(file);
+    }
+
+    function downloadTemplateSoal() {
+      const ws = XLSX.utils.json_to_sheet([
+        { Kategori: "Al-Islam / Ke-Muhammadiyahan", Pertanyaan: "Contoh soal?", A: "Pilihan A", B: "Pilihan B", C: "Pilihan C", D: "Pilihan D", Kunci: "A" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Soal");
+      XLSX.writeFile(wb, "Template_Upload_Soal_UKT.xlsx");
+    }
+
+    function uploadSoalMassal(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(ev.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        rows.forEach(r => {
+          if (r.Pertanyaan) {
+            soalList.push({
+              id: Date.now() + Math.random(),
+              kategori: r.Kategori || "Al-Islam / Ke-Muhammadiyahan",
+              tanya: r.Pertanyaan, a: r.A || "", b: r.B || "", c: r.C || "", d: r.D || "",
+              kunci: String(r.Kunci || "A").toUpperCase()
+            });
+          }
+        });
+        localStorage.setItem("ukt_soal", JSON.stringify(soalList));
+        renderKategoriCards();
+        alert(`${rows.length} soal berhasil diunggah!`);
+      };
+      reader.readAsBinaryString(file);
+    }
+
+    function exportAllExcel() {
+      const wb = XLSX.utils.book_new();
+      const dataPesertaClean = pesertaList.map(({ bukti, foto, ...rest }) => ({
+        ...rest,
+        StatusFoto: foto ? "Ada" : "Belum",
+        StatusBuktiBayar: bukti ? "Ada" : "Belum"
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataPesertaClean), "Data_Peserta_Nilai");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(soalList), "Bank_Soal_UKT");
+      XLSX.writeFile(wb, "Rekap_Lengkap_UKT_PIMDA156.xlsx");
+    }
+
+    // ==================== LINK & QR CODE ====================
+    function generateShareLinks() {
+      const base = window.location.origin + window.location.pathname;
+      const urlDaftar = base + "?mode=daftar";
+      const urlUjian = base + "?mode=ujian";
+
+      document.getElementById("link-daftar").value = urlDaftar;
+      document.getElementById("link-ujian").value = urlUjian;
+
+      document.getElementById("qr-daftar").innerHTML = "";
+      document.getElementById("qr-ujian").innerHTML = "";
+      new QRCode(document.getElementById("qr-daftar"), { text: urlDaftar, width: 160, height: 160 });
+      new QRCode(document.getElementById("qr-ujian"), { text: urlUjian, width: 160, height: 160 });
+    }
+
+    function copyLink(inputId) {
+      const el = document.getElementById(inputId);
+      el.select();
+      navigator.clipboard.writeText(el.value);
+      alert("Link berhasil disalin!");
+    }
+
+    // ==================== PENGATURAN PANITIA ====================
+    function openSettingsModal() {
+      document.getElementById("set-panitia").value = settings.panitia;
+      document.getElementById("set-wa").value = settings.wa;
+      document.getElementById("set-pin").value = settings.pin;
+      document.getElementById("modal-settings").classList.remove("hidden");
+    }
+    function closeSettingsModal() { document.getElementById("modal-settings").classList.add("hidden"); }
+
+    function uploadQRIS(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { settings.qris = ev.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSettings() {
+      settings.panitia = document.getElementById("set-panitia").value.trim() || settings.panitia;
+      settings.wa = document.getElementById("set-wa").value.trim() || settings.wa;
+      settings.pin = document.getElementById("set-pin").value.trim() || settings.pin;
+      localStorage.setItem("ukt_settings", JSON.stringify(settings));
+      applySettingsUI();
+      closeSettingsModal();
+      alert("Pengaturan berhasil disimpan!");
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
