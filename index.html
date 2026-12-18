@@ -460,7 +460,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h3 class="font-bold text-amber-900 flex items-center gap-2"><i class="fa-solid fa-folder-plus"></i> Kelola Bank Soal UKT (Sinkron ke Database)</h3>
-            <p class="text-xs text-amber-800">Upload soal sekaligus via Excel/CSV atau tambah manual — otomatis tampil di HP semua peserta.</p>
+            <p class="text-xs text-amber-800">Upload soal tambahan via Excel/CSV atau tambah manual — otomatis tampil di HP semua peserta.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="downloadTemplateSoal()" class="bg-white border border-amber-400 text-amber-900 hover:bg-amber-100 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
@@ -475,9 +475,10 @@
 
         <form onsubmit="tambahSoalSatuan(event)" class="grid grid-cols-1 md:grid-cols-6 gap-2 pt-2 border-t border-amber-200">
           <select id="s-kategori" class="md:col-span-2 border rounded-lg px-2.5 py-2 text-xs bg-white">
-            <option value="Al-Islam / Ke-Muhammadiyahan">Al-Islam / Ke-Muhammadiyahan</option>
+            <option value="Al-Islam (Tingkat SD)">Al-Islam (Tingkat SD)</option>
+            <option value="Al-Islam (Tingkat SMP / SMA)">Al-Islam (Tingkat SMP / SMA)</option>
+            <option value="Organisasi & Kemuhammadiyahan (SD/SMP/SMA)">Organisasi &amp; Kemuhammadiyahan (SD/SMP/SMA)</option>
             <option value="Ilmu Pencak Silat">Ilmu Pencak Silat</option>
-            <option value="Pengetahuan Organisasi">Pengetahuan Organisasi</option>
             <option value="Pembinaan Fisik dan Mental">Pembinaan Fisik dan Mental</option>
             <option value="Kesehatan Olahraga">Kesehatan Olahraga</option>
           </select>
@@ -499,9 +500,9 @@
       <div id="ujian-beranda">
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
           <h2 class="text-lg font-bold text-red-800 mb-1">Mulai Ujian Kenaikan Tingkat (Online)</h2>
-          <p class="text-xs text-slate-500 mb-4">Peserta yang berstatus <b>Sudah Bayar</b> maupun <b>Belum Bayar</b> dapat langsung mengerjakan 5 materi soal di bawah ini.</p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <input type="text" id="ujian-nama" placeholder="Masukkan Nama Lengkap Peserta *" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <p class="text-xs text-slate-500 mb-4">Pilih kategori sesuai jenjang sekolah Anda (<b>Al-Islam SD</b> atau <b>Al-Islam SMP/SMA</b>) serta <b>Organisasi &amp; Kemuhammadiyahan (SD/SMP/SMA)</b>. Nilai otomatis masuk ke sistem penilaian Panitia.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <input type="text" id="ujian-nama" placeholder="Masukkan Nama Lengkap Peserta (sesuai pendaftaran) *" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
             <input type="text" id="ujian-cabang" placeholder="Cabang / Unit Latihan *" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="kategori-cards"></div>
@@ -518,7 +519,7 @@
         </div>
         <div id="ujian-daftar-soal" class="space-y-4"></div>
         <button type="button" id="btn-submit-ujian" onclick="submitUjian()" class="bg-red-700 hover:bg-red-800 text-white px-6 py-3 rounded-xl font-bold text-sm shadow">
-          <i class="fa-solid fa-check-double"></i> Selesai &amp; Simpan Nilai
+          <i class="fa-solid fa-check-double"></i> Selesai &amp; Upload Nilai ke Panitia
         </button>
       </div>
     </section>
@@ -540,7 +541,7 @@
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
           <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full mb-2">Link Khusus Ujian Teori</span>
           <h3 class="text-lg font-bold text-slate-800 mb-1">Link Soal Ujian Kenaikan Tingkat</h3>
-          <p class="text-xs text-slate-500 mb-4">Bagikan link atau QR ini agar peserta langsung masuk ke beranda 5 materi soal UKT.</p>
+          <p class="text-xs text-slate-500 mb-4">Bagikan link atau QR ini agar peserta langsung masuk ke beranda soal UKT.</p>
           <div id="qr-ujian" class="p-3 bg-white border rounded-xl shadow-sm mb-4"></div>
           <input type="text" id="link-ujian" readonly class="w-full text-xs bg-slate-100 border rounded-lg px-3 py-2 text-center mb-3" />
           <button type="button" onclick="copyLink('link-ujian')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
@@ -606,12 +607,75 @@
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsH4JbxdBWmFlmajXBDH4EXMnTKbNBCTZqaIDYCUq9funhSpFGZ7zXXHOZRNsTagNBtQ/exec";
 
+    // KATEGORI SOAL: Al-Islam SD (16 soal), Al-Islam SMP/SMA (18 soal), Organisasi & Kemuhammadiyahan SD/SMP/SMA (18 soal)
     const KATEGORI_LIST = [
-      { nama: "Al-Islam / Ke-Muhammadiyahan", field: "aik", icon: "fa-mosque" },
-      { nama: "Ilmu Pencak Silat", field: "silat", icon: "fa-hand-fist" },
-      { nama: "Pengetahuan Organisasi", field: "org", icon: "fa-sitemap" },
-      { nama: "Pembinaan Fisik dan Mental", field: "fisik", icon: "fa-dumbbell" },
-      { nama: "Kesehatan Olahraga", field: "kesehatan", icon: "fa-heart-pulse" }
+      { id: "aik-sd", nama: "Al-Islam (Tingkat SD)", field: "aik", icon: "fa-mosque", badge: "Khusus SD" },
+      { id: "aik-smpsma", nama: "Al-Islam (Tingkat SMP / SMA)", field: "aik", icon: "fa-book-quran", badge: "SMP & SMA" },
+      { id: "org-all", nama: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", field: "org", icon: "fa-sitemap", badge: "SD, SMP & SMA" },
+      { id: "silat", nama: "Ilmu Pencak Silat", field: "silat", icon: "fa-hand-fist", badge: "Umum" },
+      { id: "fisik", nama: "Pembinaan Fisik dan Mental", field: "fisik", icon: "fa-dumbbell", badge: "Umum" },
+      { id: "kesehatan", nama: "Kesehatan Olahraga", field: "kesehatan", icon: "fa-heart-pulse", badge: "Umum" }
+    ];
+
+    // BANK SOAL RESMI DARI 3 FILE WORD (52 SOAL)
+    const DEFAULT_SOAL = [
+      // ==================== 1. AL-ISLAM TINGKAT SD (16 SOAL) ====================
+      { id: "sd-1", kategori: "Al-Islam (Tingkat SD)", tanya: "Mengucapkan dua kalimat syahadat merupakan rukun Islam yang pertama. Bunyi dua kalimat syahadat yang benar adalah...", a: "Asyhadu alla ilaha illallah wa asyhadu anna Muhammadar Rasulullah", b: "Subhanallah walhamdulillah wala ilaha illallah", c: "Bismillahirrahmanirrahim alhamdulillahi rabbil 'alamin", d: "Allahu Akbar kabira walhamdulillahi katsira", kunci: "A" },
+      { id: "sd-2", kategori: "Al-Islam (Tingkat SD)", tanya: "Jika seorang beragama Islam tidak mengeluarkan/membayar zakat atas rezeki yang diberikan Allah SWT kepadanya, maka hal ini bertentangan dengan rukun Islam yang ke...", a: "1 (Syahadat)", b: "5 (Haji)", c: "3 (Zakat)", d: "4 (Puasa)", kunci: "C" },
+      { id: "sd-3", kategori: "Al-Islam (Tingkat SD)", tanya: "Sebagai umat Islam kita diwajibkan menunaikan ibadah sebagaimana disebutkan dalam rukun Islam. Berikut ini yang merupakan 3 ibadah dalam rukun Islam adalah...", a: "Shalat, Zakat, dan Puasa Ramadhan", b: "Iman kepada Malaikat, Kitab, dan Rasul", c: "Bersedekah, Membaca buku, dan Olahraga", d: "Shalat, Berdagang, dan Bertani", kunci: "A" },
+      { id: "sd-4", kategori: "Al-Islam (Tingkat SD)", tanya: "Melakukan perbuatan syirik seperti mendatangi dukun, menyembah berhala, dan meminta pertolongan kepada selain Allah Ta'ala merupakan perbuatan yang bertentangan dengan...", a: "Rukun Iman ke-1 (Iman kepada Allah SWT / Tauhid)", b: "Rukun Islam ke-4 (Puasa)", c: "Rukun Iman ke-5 (Hari Kiamat)", d: "Adab makan dan minum", kunci: "A" },
+      { id: "sd-5", kategori: "Al-Islam (Tingkat SD)", tanya: "Kitab Zabur, Taurat, Injil, dan Al-Qur'an adalah kitab suci yang diturunkan Allah SWT kepada rasul-Nya yang wajib kita imani. Pernyataan ini merupakan...", a: "Rukun Iman ke-3 (Iman kepada Kitab-kitab Allah)", b: "Rukun Islam ke-3 (Membayar Zakat)", c: "Rukun Iman ke-2 (Iman kepada Malaikat)", d: "Rukun Islam ke-1 (Syahadat)", kunci: "A" },
+      { id: "sd-6", kategori: "Al-Islam (Tingkat SD)", tanya: "Pasangan nama Malaikat Allah SWT beserta tugasnya yang benar di bawah ini adalah...", a: "Jibril menyampaikan wahyu, Mikail membagi rezeki, Israfil meniup sangkakala", b: "Jibril mencabut nyawa, Izrail menyampaikan wahyu, Malik menjaga surga", c: "Ridwan menjaga neraka, Malik menjaga surga, Raqib meniup sangkakala", d: "Mikail menanya di kubur, Munkar membagi rezeki, Atid mencatat amal baik", kunci: "A" },
+      { id: "sd-7", kategori: "Al-Islam (Tingkat SD)", tanya: "Nama-nama Rasul Allah SWT yang menerima kitab suci beserta kitabnya yang benar adalah...", a: "Nabi Daud (Zabur), Nabi Musa (Taurat), Nabi Isa (Injil), Nabi Muhammad (Al-Qur'an)", b: "Nabi Musa (Zabur), Nabi Daud (Taurat), Nabi Ibrahim (Injil), Nabi Muhammad (Al-Qur'an)", c: "Nabi Isa (Taurat), Nabi Musa (Injil), Nabi Daud (Zabur), Nabi Nuh (Al-Qur'an)", d: "Nabi Adam (Zabur), Nabi Musa (Taurat), Nabi Isa (Al-Qur'an), Nabi Muhammad (Injil)", kunci: "A" },
+      { id: "sd-8", kategori: "Al-Islam (Tingkat SD)", tanya: "Kitab suci Al-Qur'an diturunkan oleh Allah SWT melalui Rasul utusan-Nya yang bernama ... dan diturunkan untuk ...", a: "Nabi Muhammad SAW; seluruh umat manusia hingga akhir zaman", b: "Nabi Musa AS; kaum Bani Israil saja", c: "Nabi Isa AS; kaum Nasrani saja", d: "Nabi Daud AS; penduduk kota Makkah saja", kunci: "A" },
+      { id: "sd-9", kategori: "Al-Islam (Tingkat SD)", tanya: "Pengertian Qadar Baik dan Qadar Buruk (Qadha dan Qadar) yang benar adalah...", a: "Qadar baik adalah ketetapan Allah yang menyenangkan (nikmat), Qadar buruk adalah ujian/musibah yang harus dihadapi dengan sabar", b: "Qadar baik adalah perbuatan manusia sendiri, Qadar buruk adalah buatan malaikat", c: "Qadar baik hanya untuk orang kaya, Qadar buruk hanya untuk orang miskin", d: "Qadar baik dan buruk tidak perlu diimani oleh umat Islam", kunci: "A" },
+      { id: "sd-10", kategori: "Al-Islam (Tingkat SD)", tanya: "Berikut ini yang merupakan 4 sifat wajib/terpuji Nabi Muhammad SAW yang harus kita contoh adalah...", a: "Shiddiq (Jujur), Amanah (Dapat dipercaya), Tabligh (Menyampaikan), Fathanah (Cerdas)", b: "Kidzib, Khianat, Kitman, Baladah", c: "Sombong, Pemarah, Kikir, Pendendam", d: "Riya, Takabur, Hasad, Namimah", kunci: "A" },
+      { id: "sd-11", kategori: "Al-Islam (Tingkat SD)", tanya: "Ayah Nabi Muhammad SAW bernama ... dan Ibunda beliau bernama ...", a: "Abdullah bin Abdul Muthalib dan Siti Aminah binti Wahab", b: "Abu Thalib dan Siti Khadijah", c: "Abdul Muthalib dan Halimah As-Sa'diyah", d: "Abu Bakar dan Siti Aisyah", kunci: "A" },
+      { id: "sd-12", kategori: "Al-Islam (Tingkat SD)", tanya: "Ibu susuan / pengasuh Nabi Muhammad SAW sejak kecil hingga setelah ibundanya wafat yang dikenal setia mengasuh beliau adalah...", a: "Halimah As-Sa'diyah dan Ummu Aiman (Barakah)", b: "Siti Khadijah dan Siti Fatimah", c: "Siti Aisyah dan Siti Hafshah", d: "Ummu Salamah dan Zainab", kunci: "A" },
+      { id: "sd-13", kategori: "Al-Islam (Tingkat SD)", tanya: "Ketika Rasulullah SAW berumur 25 tahun, beliau menikah dengan seorang wanita mulia yang bernama...", a: "Siti Khadijah binti Khuwailid", b: "Siti Aisyah binti Abu Bakar", c: "Siti Fatimah Az-Zahra", d: "Siti Aminah binti Wahab", kunci: "A" },
+      { id: "sd-14", kategori: "Al-Islam (Tingkat SD)", tanya: "Ketika Rasulullah SAW menerima wahyu pertama, beliau berumur ... dan menerimanya di tempat yang bernama ...", a: "40 tahun di Gua Hira", b: "25 tahun di Gua Tsur", c: "35 tahun di Masjidil Haram", d: "45 tahun di Bukit Uhud", kunci: "A" },
+      { id: "sd-15", kategori: "Al-Islam (Tingkat SD)", tanya: "Empat sahabat Rasulullah SAW yang menjadi khalifah (Khulafaur Rasyidin) setelah wafatnya beliau secara berurutan adalah...", a: "Abu Bakar Ash-Shiddiq, Umar bin Khattab, Utsman bin Affan, Ali bin Abi Thalib", b: "Bilal bin Rabah, Zaid bin Haritsah, Khalid bin Walid, Anas bin Malik", c: "Umar bin Khattab, Abu Bakar, Ali bin Abi Thalib, Utsman bin Affan", d: "Hamzah bin Abdul Muthalib, Abbas, Abu Thalib, Ja'far", kunci: "A" },
+      { id: "sd-16", kategori: "Al-Islam (Tingkat SD)", tanya: "Berikut ini yang termasuk syarat sah shalat dan hal yang membatalkan shalat adalah...", a: "Syarat sah: suci dari hadats & najis, menutup aurat, menghadap kiblat; Yang membatalkan: berhadats, berbicara sengaja, makan/minum", b: "Syarat sah: memakai baju baru; Yang membatalkan: membaca Al-Fatihah", c: "Syarat sah: sudah makan kenyang; Yang membatalkan: menggerakkan jari telunjuk saat tasyahud", d: "Syarat sah: berjamaah di masjid saja; Yang membatalkan: shalat sendirian", kunci: "A" },
+
+      // ==================== 2. AL-ISLAM TINGKAT SMP / SMA (18 SOAL) ====================
+      { id: "sma-1", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Contoh kegiatan keseharian yang merupakan implementasi langsung dari rukun Islam adalah...", a: "Menjaga shalat 5 waktu tepat waktu, berpuasa Ramadhan, dan menunaikan zakat fitrah", b: "Rajin berolahraga setiap pagi tanpa melaksanakan shalat", c: "Menghafal sejarah dunia dan bermain game bersama teman", d: "Membantu teman menyontek saat ujian sekolah", kunci: "A" },
+      { id: "sma-2", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Perbedaan mendasar antara Sedekah dan Zakat dalam Islam adalah...", a: "Zakat hukumnya wajib dengan syarat nishab & kadar tertentu, sedangkan sedekah hukumnya sunnah tanpa batasan jumlah", b: "Sedekah hukumnya wajib, sedangkan zakat hukumnya sunnah", c: "Zakat hanya berupa makanan, sedangkan sedekah hanya berupa uang", d: "Keduanya sama-sama tidak diwajibkan bagi orang mampu", kunci: "A" },
+      { id: "sma-3", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Berikut ini merupakan 3 hal yang bertentangan dengan rukun Islam yang sering ditemui di kehidupan sehari-hari, KECUALI...", a: "Menunaikan shalat fardhu berjamaah dan membayar zakat", b: "Sengaja meninggalkan shalat 5 waktu dan tidak berpuasa Ramadhan tanpa uzur", c: "Enggan mengeluarkan zakat padahal sudah mencapai nishab dan haul", d: "Mempersekutukan Allah SWT (syirik) dan melanggar kalimat syahadat", kunci: "A" },
+      { id: "sma-4", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Yang dimaksud dengan perbuatan syirik kepada Allah SWT beserta contohnya adalah...", a: "Menyekutukan Allah SWT dengan selain-Nya, contohnya percaya ramalan dukun, memakai jimat, dan menyembah berhala", b: "Berdoa langsung kepada Allah SWT setiap selesai shalat", c: "Bekerja keras mencari nafkah halal untuk keluarga", d: "Menghormati orang tua dan guru dengan penuh kasih sayang", kunci: "A" },
+      { id: "sma-5", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Definisi singkat Al-Qur'an dan Hadits yang benar adalah...", a: "Al-Qur'an adalah kalam Allah SWT yang diwahyukan kepada Nabi Muhammad SAW; Hadits adalah segala perkataan, perbuatan, dan ketetapan Nabi Muhammad SAW", b: "Al-Qur'an adalah karangan para sahabat; Hadits adalah buku sejarah Islam", c: "Al-Qur'an adalah kitab Nabi Musa; Hadits adalah kitab Nabi Isa", d: "Al-Qur'an dan Hadits hanya berlaku pada zaman Rasulullah SAW saja", kunci: "A" },
+      { id: "sma-6", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Daftar 10 Malaikat Allah SWT yang wajib kita ketahui beserta tugasnya yang benar adalah...", a: "Jibril (wahyu), Mikail (rezeki), Israfil (sangkakala), Izrail (nyawa), Munkar & Nakir (kubur), Raqib & Atid (amal), Malik (neraka), Ridwan (surga)", b: "Jibril (nyawa), Mikail (wahyu), Israfil (rezeki), Izrail (sangkakala), Malik (surga), Ridwan (neraka)", c: "Raqib (neraka), Atid (surga), Munkar (rezeki), Nakir (wahyu), Jibril (kubur)", d: "Jibril, Mikail, Israfil, Izrail, Abu Bakar, Umar, Utsman, Ali, Malik, Ridwan", kunci: "A" },
+      { id: "sma-7", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Empat Rasul Allah SWT yang menerima kitab suci beserta kitabnya yang tepat adalah...", a: "Daud AS (Zabur), Musa AS (Taurat), Isa AS (Injil), Muhammad SAW (Al-Qur'an)", b: "Ibrahim AS (Taurat), Musa AS (Zabur), Isa AS (Injil), Muhammad SAW (Al-Qur'an)", c: "Nuh AS (Zabur), Daud AS (Injil), Musa AS (Taurat), Muhammad SAW (Al-Qur'an)", d: "Adam AS (Taurat), Isa AS (Zabur), Musa AS (Injil), Muhammad SAW (Al-Qur'an)", kunci: "A" },
+      { id: "sma-8", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Kitab suci Al-Qur'an diturunkan Allah SWT melalui ... dan diturunkan sebagai petunjuk untuk ...", a: "Nabi Muhammad SAW; seluruh umat manusia (rahmatan lil 'alamin)", b: "Nabi Ibrahim AS; bangsa Arab saja", c: "Nabi Musa AS; kaum Quraisy saja", d: "Nabi Isa AS; penduduk Madinah saja", kunci: "A" },
+      { id: "sma-9", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Kewajiban berpuasa pada bulan Ramadhan bagi orang beriman agar bertakwa tercantum dalam dalil Al-Qur'an surat...", a: "QS. Al-Baqarah ayat 183", b: "QS. Al-Fatihah ayat 1-7", c: "QS. Al-Ikhlas ayat 1-4", d: "QS. Al-Kautsar ayat 1-3", kunci: "A" },
+      { id: "sma-10", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Sifat-sifat terpuji Nabi Muhammad SAW yang wajib kita teladani dalam kehidupan sehari-hari adalah...", a: "Shiddiq (jujur), Amanah (terpercaya), Tabligh (menyampaikan kebenaran), Fathanah (cerdas), serta pemaaf dan rendah hati", b: "Pendendam, suka berbohong, dan mementingkan diri sendiri", c: "Kikir, sombong, dan tidak peduli pada sesama", d: "Pemalas dan mudah putus asa dalam berdakwah", kunci: "A" },
+      { id: "sma-11", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Berikut ini yang termasuk peperangan besar yang pernah dipimpin oleh Nabi Muhammad SAW melawan kaum dzalim adalah...", a: "Perang Badar, Perang Uhud, Perang Khandaq (Ahzab), dan Fathu Makkah", b: "Perang Diponegoro, Perang Padri, dan Perang Aceh", c: "Perang Dunia I dan Perang Dunia II", d: "Perang Bubat dan Perang Paregreg", kunci: "A" },
+      { id: "sma-12", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Ketika Rasulullah SAW menjadi yatim piatu (setelah kakeknya Abdul Muthalib wafat), beliau diasuh oleh pamannya yang sangat menyayangi beliau, bernama...", a: "Abu Thalib", b: "Abu Lahab", c: "Abu Jahal", d: "Abu Sufyan", kunci: "A" },
+      { id: "sma-13", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Ayat pertama yang diturunkan Allah SWT melalui Malaikat Jibril kepada Rasulullah SAW di Gua Hira adalah...", a: "QS. Al-Alaq ayat 1-5 (Iqra' bismi rabbikalladzi khalaq...)", b: "QS. Al-Baqarah ayat 255 (Ayat Kursi)", c: "QS. Al-Maidah ayat 3", d: "QS. An-Nas ayat 1-6", kunci: "A" },
+      { id: "sma-14", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Empat sahabat utama Rasulullah SAW yang menjadi Khulafaur Rasyidin setelah beliau wafat adalah...", a: "Abu Bakar Ash-Shiddiq, Umar bin Khattab, Utsman bin Affan, dan Ali bin Abi Thalib", b: "Abu Hurairah, Anas bin Malik, Salman Al-Farisi, dan Bilal bin Rabah", c: "Khalid bin Walid, Amr bin Ash, Zaid bin Tsabit, dan Muadz bin Jabal", d: "Thalhah bin Ubaidillah, Zubair bin Awwam, Sa'ad bin Abi Waqqash, dan Abdurrahman bin Auf", kunci: "A" },
+      { id: "sma-15", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Berikut ini yang termasuk adab yang baik dalam melaksanakan shalat adalah...", a: "Khusyuk, tuma'ninah, memakai pakaian bersih dan rapi, serta mengarahkan pandangan ke tempat sujud", b: "Tergesa-gesa agar cepat selesai dan menoleh ke kanan-kiri", c: "Berbicara dengan teman di samping saat imam membaca surat", d: "Memakai pakaian kotor dan tidak merapikan shaf", kunci: "A" },
+      { id: "sma-16", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Urutan beberapa rukun shalat yang benar di bawah ini adalah...", a: "Niat, Takbiratul Ihram, Membaca Al-Fatihah, Rukuk, I'tidal, Sujud, Duduk di antara dua sujud, Tasyahud Akhir, Salam, dan Tertib", b: "Salam, Niat, Sujud, Rukuk, lalu Takbiratul Ihram", c: "Membaca doa qunut, duduk tahiyat, lalu berwudhu", d: "Takbiratul Ihram langsung sujud tanpa membaca Al-Fatihah", kunci: "A" },
+      { id: "sma-17", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Hal yang harus kamu lakukan ketika mendengar atau melihat seseorang sedang membaca ayat suci Al-Qur'an adalah...", a: "Diam, mendengarkan dengan tenang dan penuh perhatian (QS. Al-A'raf: 204)", b: "Berbicara keras-keras dan bercanda di dekatnya", c: "Memutar musik dengan volume kencang", d: "Mengabaikan dan mengganggu konsentrasinya", kunci: "A" },
+      { id: "sma-18", kategori: "Al-Islam (Tingkat SMP / SMA)", tanya: "Sikap yang diperintahkan agama Islam terhadap kedua orang tua dan guru adalah...", a: "Berbakti (birrul walidain), menghormati, berkata lembut, patuh dalam kebaikan, serta mendoakan mereka", b: "Membantah perkataan mereka jika tidak sesuai keinginan kita", c: "Hanya menghormati ketika berada di depan orang banyak saja", d: "Menganggap guru sama seperti teman sebaya tanpa adab", kunci: "A" },
+
+      // ==================== 3. ORGANISASI & KEMUHAMMADIYAHAN SD/SMP/SMA (18 SOAL) ====================
+      { id: "org-1", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Nama Induk Organisasi Perguruan Tapak Suci serta maksud dan tujuannya adalah...", a: "Muhammadiyah; menegakkan dan menjunjung tinggi Agama Islam sehingga terwujud masyarakat Islam yang sebenar-benarnya", b: "IPSI; mencetak atlet bela diri profesional semata", c: "KONI; menyelenggarakan pekan olahraga nasional", d: "PGRI; memajukan pendidikan guru di Indonesia", kunci: "A" },
+      { id: "org-2", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Organisasi Muhammadiyah didirikan pada tanggal ..., oleh tokoh agama Islam bernama ..., di kota ...", a: "18 November 1912 (8 Dzulhijjah 1330 H), K.H. Ahmad Dahlan, di Yogyakarta", b: "31 Juli 1963, K.H. Busyro Syuhada, di Surakarta", c: "17 Agustus 1945, Ir. Soekarno, di Jakarta", d: "20 Mei 1908, Dr. Sutomo, di Surabaya", kunci: "A" },
+      { id: "org-3", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Berikut ini yang merupakan Organisasi Otonom (Ortom) Muhammadiyah adalah...", a: "Aisyiyah, Pemuda Muhammadiyah, Nasyiatul Aisyiyah, IPM, IMM, Hizbul Wathan (HW), dan Tapak Suci", b: "OSIS, Pramuka, Paskibra, dan PMR", c: "IPSI, PSSI, PBSI, dan PBVSI", d: "Karang Taruna, PKK, dan Posyandu", kunci: "A" },
+      { id: "org-4", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Pandangan yang tepat terhadap Organisasi Muhammadiyah sebagai gerakan Islam di Indonesia adalah...", a: "Gerakan Islam, dakwah amar ma'ruf nahi munkar, dan tajdid (pembaruan) yang berlandaskan Al-Qur'an dan As-Sunnah", b: "Organisasi partai politik yang hanya fokus pada pemilu", c: "Komunitas olahraga yang tidak memiliki amal usaha pendidikan dan kesehatan", d: "Organisasi lokal yang hanya ada di Pulau Jawa", kunci: "A" },
+      { id: "org-5", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Tapak Suci Putera Muhammadiyah resmi dilahirkan pada tanggal ... bertempat di ...", a: "31 Juli 1963 (10 Rabi'ul Awal 1383 H) di Kauman, Yogyakarta", b: "18 November 1912 di Kauman, Yogyakarta", c: "10 November 1963 di Surabaya, Jawa Timur", d: "28 Oktober 1963 di Jakarta", kunci: "A" },
+      { id: "org-6", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Berikut ini yang termasuk tokoh pendiri / tim pendiri Perguruan Tapak Suci adalah...", a: "K.H. Busyro Syuhada, Barie Irsyad, M. Wahib, dan Chusnan David", b: "K.H. Ahmad Dahlan, Jenderal Sudirman, dan Bung Tomo", c: "Pangeran Diponegoro, Imam Bonjol, dan Pattimura", d: "Ki Hajar Dewantara, Moh. Hatta, dan Agus Salim", kunci: "A" },
+      { id: "org-7", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Maksud dan tujuan didirikannya Perguruan Seni Beladiri Indonesia Tapak Suci Putera Muhammadiyah adalah...", a: "Mendidik serta membina ketangkasan dan keterampilan pencak silat sebagai seni bela diri Indonesia yang bersih dari syirik dan sesuai ajaran Islam", b: "Mengajarkan kesaktian dan ilmu kebal untuk kesombongan", c: "Menjadi perkumpulan untuk berkelahi dan mencari musuh", d: "Menghilangkan tradisi seni bela diri asli Indonesia", kunci: "A" },
+      { id: "org-8", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Nama-nama 8 Jurus Nasional Tapak Suci yang benar adalah...", a: "Mawar, Katak, Naga, Ikan Terbang, Lembu, Rajawali, Merpati, dan Harimau", b: "Mawar, Melati, Kamboja, Anggrek, Kenanga, Teratai, Dahlia, dan Tulip", c: "Harimau, Singa, Gajah, Jerapah, Kuda, Rusa, Elang, dan Ular", d: "Katak, Naga, Kura-kura, Buaya, Kancil, Rajawali, Merpati, dan Serigala", kunci: "A" },
+      { id: "org-9", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Arti lambang Tapak Suci pada bagian Bentuk Bulat, Dasar Biru, Tepi Hitam, dan Bunga Mawar Merah adalah...", a: "Bulat: bertekad bulat; Dasar Biru: keagungan; Tepi Hitam: kekal & abadi; Mawar Merah: keberanian & kerelaan", b: "Bulat: bumi; Dasar Biru: laut; Tepi Hitam: kegelapan; Mawar Merah: kemarahan", c: "Bulat: perisai; Dasar Biru: dingin; Tepi Hitam: duka; Mawar Merah: kelemahan", d: "Bulat: roda; Dasar Biru: langit malam; Tepi Hitam: batas; Mawar Merah: hiasan saja", kunci: "A" },
+      { id: "org-10", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Arti lambang Tapak Suci pada bagian Bunga Melati Putih Sebelas, Tangan Kanan Terbuka Berjari Rapat, dan Sinar Matahari Kuning adalah...", a: "Kesucian (rukun Islam & iman), keutamaan/kejujuran/kerendahan hati/keakraban, dan Putera Muhammadiyah", b: "Keindahan taman, kekuatan pukulan, dan panasnya latihan siang hari", c: "Jumlah pengurus pusat, tanda berhenti, dan warna seragam", d: "Simbol perdamaian dunia tanpa keterkaitan dengan Muhammadiyah", kunci: "A" },
+      { id: "org-11", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Motto Perguruan Tapak Suci Putera Muhammadiyah yang benar adalah...", a: "Dengan Iman dan Akhlak saya menjadi kuat, tanpa Iman dan Akhlak saya menjadi lemah", b: "Dengan Otot dan Tenaga saya menjadi kuat, tanpa Otot saya menjadi lemah", c: "Bersatu kita teguh, bercerai kita runtuh", d: "Sekali layar terkembang, surut kita berpantang", kunci: "A" },
+      { id: "org-12", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Makna Hormat dan Salam Perguruan Tapak Suci yang benar adalah...", a: "Mengagungkan Allah SWT (tauhid), saling mendoakan keselamatan (Assalamu'alaikum), serta wujud persaudaraan dan kerendahan hati antar anggota", b: "Menyembah pelatih dan senior di dalam gelanggang", c: "Sekadar gerakan pemanasan tangan sebelum bertanding", d: "Tanda tantangan untuk mengajak lawan berkelahi", kunci: "A" },
+      { id: "org-13", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Tingkatan pimpinan organisasi Perguruan Tapak Suci dari tingkat pusat hingga cabang adalah...", a: "Pimpinan Pusat (PP), Pimpinan Wilayah (Pimwil/Provinsi), Pimpinan Daerah (Pimda/Kota-Kab), Pimpinan Cabang (Pimcab/Kecamatan)", b: "RT, RW, Kelurahan, dan Kecamatan", c: "Ketua Kelas, OSIS, Kepala Sekolah, dan Dinas Pendidikan", d: "Pimpinan Daerah, Pimpinan Pusat, lalu Pimpinan Wilayah", kunci: "A" },
+      { id: "org-14", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Tingkatan musyawarah tertinggi dalam organisasi Tapak Suci mulai dari tingkat cabang hingga pusat adalah...", a: "Musyawarah Cabang (Musycab), Musyawarah Daerah (Musyda), Musyawarah Wilayah (Musywil), dan Muktamar", b: "Rapat Harian, Rapat Mingguan, Rapat Bulanan, dan Rapat Tahunan", c: "Musyawarah Desa, Musyawarah Kota, Kongres, dan Sidang Umum", d: "Rapat Pelatih, Rapat Siswa, dan Rapat Orang Tua", kunci: "A" },
+      { id: "org-15", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Urutan jenjang tingkatan dalam Perguruan Tapak Suci dari yang paling dasar hingga tertinggi adalah...", a: "Tingkat Siswa (Dasar - Melati IV), Tingkat Kader (Kader Dasar - Kader Utama), Tingkat Pendekar (Pendekar Muda - Pendekar Besar)", b: "Tingkat Pemula, Tingkat Menengah, dan Tingkat Master", c: "Sabuk Putih, Sabuk Hijau, Sabuk Cokelat, dan Sabuk Hitam", d: "Tingkat Kader, Tingkat Siswa, lalu Tingkat Pendekar", kunci: "A" },
+      { id: "org-16", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Wujud nyata dari 'Mencintai' Perguruan Tapak Suci bagi seorang siswa adalah...", a: "Menjaga nama baik perguruan, rajin berlatih, berakhlak mulia, patuh pada pelatih, dan mengamalkan ilmu untuk kebaikan", b: "Memamerkan seragam Tapak Suci untuk menakut-nakuti teman", c: "Hanya datang latihan saat mendekati ujian kenaikan tingkat saja", d: "Menggunakan jurus Tapak Suci untuk berkelahi di luar aturan", kunci: "A" },
+      { id: "org-17", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Dalam Tapak Suci dikenal dakwah 'Amar Ma'ruf Nahi Munkar' yang artinya...", a: "Mengajak kepada kebaikan dan mencegah dari perbuatan buruk/kemungkaran", b: "Membiarkan kesalahan orang lain agar tidak terjadi keributan", c: "Hanya beribadah untuk diri sendiri tanpa peduli lingkungan", d: "Mencari kemenangan di arena pertandingan dengan segala cara", kunci: "A" },
+      { id: "org-18", kategori: "Organisasi & Kemuhammadiyahan (SD/SMP/SMA)", tanya: "Salah satu butir Ikrar Siswa Tapak Suci Putera Muhammadiyah yang benar adalah...", a: "Setia menjalankan ibadah dengan ikhlas karena Allah semata, mengabdi kepada Allah, bangsa dan negara, serta membela keadilan dan kebenaran", b: "Siap bertarung di jalanan kapan saja tanpa izin pelatih", c: "Mengutamakan kemenangan di atas kejujuran dan akhlak", d: "Menolak mengikuti peraturan organisasi dan nasihat orang tua", kunci: "A" }
     ];
 
     let isPanitia = false;
@@ -651,10 +715,7 @@
 
     let pesertaList = [];
     let exportHistory = safeJsonParse("ukt_export_history", []);
-    let soalList = [
-      { id: "1", kategori: "Al-Islam / Ke-Muhammadiyahan", tanya: "Muhammadiyah didirikan oleh K.H. Ahmad Dahlan pada tahun?", a: "1912", b: "1926", c: "1945", d: "1963", kunci: "A" },
-      { id: "2", kategori: "Pengetahuan Organisasi", tanya: "Tapak Suci Putera Muhammadiyah resmi didirikan pada tanggal?", a: "31 Juli 1963", b: "18 November 1912", c: "17 Agustus 1945", d: "10 November 1963", kunci: "A" }
-    ];
+    let soalList = [...DEFAULT_SOAL];
 
     // ==================== HELPER API, EXCEL & GAMBAR ====================
     function showLoading(text) {
@@ -694,7 +755,12 @@
         const data = await res.json();
         if (data.status === "ok") {
           pesertaList = Array.isArray(data.peserta) ? data.peserta : [];
-          if (Array.isArray(data.soal) && data.soal.length) soalList = data.soal;
+          // Gabungkan soal resmi bawaan (52 soal) dengan soal tambahan dari Google Sheets
+          const extraSoal = Array.isArray(data.soal)
+            ? data.soal.filter(s => s && s.tanya && s.id !== "1" && s.id !== "2")
+            : [];
+          soalList = [...DEFAULT_SOAL, ...extraSoal];
+
           badge.textContent = "DB Realtime Aktif (" + pesertaList.length + " siswa)";
           badge.className = "ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white";
           renderKategoriCards();
@@ -1253,13 +1319,16 @@
         return `
           <div class="border border-slate-200 rounded-xl p-4 hover:shadow-md transition flex flex-col justify-between bg-slate-50/50">
             <div>
-              <div class="w-10 h-10 rounded-lg bg-red-100 text-red-700 flex items-center justify-center mb-3">
-                <i class="fa-solid ${k.icon} text-lg"></i>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 rounded-lg bg-red-100 text-red-700 flex items-center justify-center">
+                  <i class="fa-solid ${k.icon} text-lg"></i>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${escapeHtml(k.badge)}</span>
               </div>
               <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(k.nama)}</h4>
               <p class="text-xs text-slate-500 mt-1">${jml} Soal tersedia</p>
             </div>
-            <button type="button" onclick="mulaiUjian('${k.field}')" class="mt-4 w-full bg-red-700 hover:bg-red-800 text-white py-2 rounded-lg text-xs font-bold transition">
+            <button type="button" onclick="mulaiUjian('${k.id}')" class="mt-4 w-full bg-red-700 hover:bg-red-800 text-white py-2 rounded-lg text-xs font-bold transition">
               Kerjakan Soal
             </button>
           </div>
@@ -1293,12 +1362,12 @@
       }
     }
 
-    function mulaiUjian(field) {
+    function mulaiUjian(katId) {
       const nama = document.getElementById("ujian-nama").value.trim();
       const cabang = document.getElementById("ujian-cabang").value.trim();
       if (!nama || !cabang) return alert("Isi Nama Lengkap dan Cabang terlebih dahulu!");
 
-      const katObj = KATEGORI_LIST.find(k => k.field === field);
+      const katObj = KATEGORI_LIST.find(k => k.id === katId);
       if (!katObj) return;
 
       ujianAktifSoal = soalList.filter(s => s.kategori === katObj.nama);
@@ -1308,21 +1377,22 @@
       document.getElementById("ujian-beranda").classList.add("hidden");
       document.getElementById("ujian-aktif").classList.remove("hidden");
       document.getElementById("ujian-judul-kategori").textContent = katObj.nama;
-      document.getElementById("ujian-info-peserta").textContent = `Peserta: ${nama} (${cabang})`;
+      document.getElementById("ujian-info-peserta").textContent = `Peserta: ${nama} (${cabang}) • Total ${ujianAktifSoal.length} Soal`;
 
       document.getElementById("ujian-daftar-soal").innerHTML = ujianAktifSoal.map((s, idx) => `
         <div class="p-4 border rounded-xl bg-slate-50 space-y-2">
           <p class="font-semibold text-sm">${idx + 1}. ${escapeHtml(s.tanya)}</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
             ${["A", "B", "C", "D"].map(opt => `
-              <label class="flex items-center gap-2 p-2 bg-white border rounded-lg cursor-pointer hover:bg-red-50">
-                <input type="radio" name="q-${idx}" value="${opt}" />
+              <label class="flex items-center gap-2 p-2.5 bg-white border rounded-lg cursor-pointer hover:bg-red-50">
+                <input type="radio" name="q-${idx}" value="${opt}" class="accent-red-700" />
                 <span><b>${opt}.</b> ${escapeHtml(s[opt.toLowerCase()])}</span>
               </label>
             `).join("")}
           </div>
         </div>
       `).join("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function batalUjian() {
@@ -1350,7 +1420,7 @@
       const nama = document.getElementById("ujian-nama").value.trim();
       const cabang = document.getElementById("ujian-cabang").value.trim();
 
-      showLoading("Menyimpan nilai ujian ke Database Excel...");
+      showLoading("Mengupload nilai ujian ke sistem penilaian Panitia...");
       try {
         const res = await apiPost({
           action: "save_nilai",
@@ -1358,7 +1428,7 @@
         });
         if (res.status !== "ok") throw new Error(res.message || "Gagal menyimpan nilai");
         hideLoading();
-        alert(`Ujian Selesai & Nilai Tersimpan di Database!\nMateri: ${ujianAktifKategoriObj.nama}\nBenar: ${benar} dari ${ujianAktifSoal.length}\nSkor: ${skor}`);
+        alert(`Ujian Selesai & Nilai Berhasil Terupload ke Sistem Panitia!\nMateri: ${ujianAktifKategoriObj.nama}\nBenar: ${benar} dari ${ujianAktifSoal.length}\nSkor: ${skor}`);
         batalUjian();
       } catch (err) {
         hideLoading();
@@ -1382,7 +1452,7 @@
 
     function downloadTemplateSoal() {
       const ws = XLSX.utils.json_to_sheet([{
-        Kategori: "Al-Islam / Ke-Muhammadiyahan", Pertanyaan: "Contoh soal?",
+        Kategori: "Al-Islam (Tingkat SD)", Pertanyaan: "Contoh soal?",
         A: "Pilihan A", B: "Pilihan B", C: "Pilihan C", D: "Pilihan D", Kunci: "A"
       }]);
       const wb = XLSX.utils.book_new();
@@ -1398,7 +1468,7 @@
         const rows = await readExcelFile(file);
         const list = rows.filter(r => r.Pertanyaan).map((r, i) => ({
           id: String(Date.now() + i),
-          kategori: String(r.Kategori || "Al-Islam / Ke-Muhammadiyahan").trim(),
+          kategori: String(r.Kategori || "Al-Islam (Tingkat SD)").trim(),
           tanya: String(r.Pertanyaan).trim(),
           a: String(r.A || "").trim(),
           b: String(r.B || "").trim(),
