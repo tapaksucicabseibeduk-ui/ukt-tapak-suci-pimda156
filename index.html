@@ -13,6 +13,7 @@
     @media print { .no-print { display: none !important; } }
     .tab-active { background-color: #b91c1c; color: white; }
     .subtab-active { background-color: #1e293b; color: white; }
+    .sheet-pill-active { background-color: #991b1b; color: white; border-color: #991b1b; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
@@ -60,7 +61,7 @@
         <i class="fa-solid fa-user-plus"></i> Pendaftaran &amp; Bayar
       </button>
       <button type="button" onclick="switchTab('panitia')" id="tab-panitia" class="hidden px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-amber-100 text-amber-900">
-        <i class="fa-solid fa-shield-halved"></i> Panel Panitia (Realtime Database)
+        <i class="fa-solid fa-shield-halved"></i> Panel Panitia (5 Sheet Penilaian)
       </button>
       <button type="button" onclick="switchTab('ujian')" id="tab-ujian" class="px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
         <i class="fa-solid fa-book-open"></i> Beranda Soal UKT
@@ -148,13 +149,13 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Ujian Ke Tingkat Berapa *</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ujian Ke Tingkat Berapa (Otomatis Masuk Sheet) *</label>
                 <select id="p-tingkat-tujuan" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                  <option value="DASAR KE MC 1">DASAR KE MC 1 (Melati I)</option>
-                  <option value="MC1 KE MC2">MC1 KE MC2 (Melati II)</option>
-                  <option value="MC2 KE MC3">MC2 KE MC3 (Melati III)</option>
-                  <option value="MC3 KE MC4">MC3 KE MC4 (Melati IV)</option>
-                  <option value="MC4 KE KADER DASAR">MC4 KE KADER DASAR</option>
+                  <option value="DASAR KE MC 1">DASAR KE MC 1 (Sheet Melati 1)</option>
+                  <option value="MC1 KE MC2">MC1 KE MC2 (Sheet Melati 2)</option>
+                  <option value="MC2 KE MC3">MC2 KE MC3 (Sheet Melati 3)</option>
+                  <option value="MC3 KE MC4">MC3 KE MC4 (Sheet Melati 4)</option>
+                  <option value="MC4 KE KADER DASAR">MC4 KE KADER DASAR (Sheet Kader Dasar)</option>
                 </select>
               </div>
 
@@ -224,7 +225,7 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-blue-900">Langkah 1: Download &amp; Isi Form Excel Kolektif</h3>
-                  <p class="text-xs text-blue-800">Gunakan template resmi agar seluruh data siswa terbaca rapi.</p>
+                  <p class="text-xs text-blue-800">Isi kolom TingkatTujuan (DASAR KE MC 1, MC1 KE MC2, MC2 KE MC3, MC3 KE MC4, atau MC4 KE KADER DASAR) agar otomatis masuk ke sheet yang sesuai.</p>
                 </div>
                 <button type="button" onclick="downloadTemplatePeserta()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shrink-0">
                   <i class="fa-solid fa-file-excel"></i> Download Form Excel (.xlsx)
@@ -279,7 +280,7 @@
                       <th class="p-2">No</th>
                       <th class="p-2">Nama Siswa</th>
                       <th class="p-2">Cabang</th>
-                      <th class="p-2">Tingkat Ujian</th>
+                      <th class="p-2">Sheet Tujuan</th>
                       <th class="p-2">Foto</th>
                     </tr>
                   </thead>
@@ -321,30 +322,38 @@
 
     <!-- ==================== TAB 2: PANEL PANITIA ==================== -->
     <section id="view-panitia" class="hidden space-y-5">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
-        <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold w-fit">
-          <button type="button" onclick="switchPanitiaSub('sebelum')" id="sub-sebelum" class="px-4 py-2 rounded-lg subtab-active transition flex items-center gap-2">
-            <i class="fa-solid fa-pen-to-square"></i> 1. Sebelum ke Excel (Edit &amp; Nilai)
-          </button>
-          <button type="button" onclick="switchPanitiaSub('sesudah')" id="sub-sesudah" class="px-4 py-2 rounded-lg text-slate-600 transition flex items-center gap-2">
-            <i class="fa-solid fa-file-circle-check"></i> 2. Sesudah ke Excel (Hasil Resmi)
-          </button>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 no-print">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold w-fit">
+            <button type="button" onclick="switchPanitiaSub('sebelum')" id="sub-sebelum" class="px-4 py-2 rounded-lg subtab-active transition flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square"></i> 1. Sebelum ke Excel (Edit &amp; Nilai)
+            </button>
+            <button type="button" onclick="switchPanitiaSub('sesudah')" id="sub-sesudah" class="px-4 py-2 rounded-lg text-slate-600 transition flex items-center gap-2">
+              <i class="fa-solid fa-file-circle-check"></i> 2. Sesudah ke Excel (Hasil Resmi)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadDataFromServer(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Data
+            </button>
+            <button type="button" onclick="downloadTemplatePeserta()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
+              <i class="fa-solid fa-download"></i> Template
+            </button>
+            <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> Import Excel
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadPesertaPanitia(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="exportStyledExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow">
+              <i class="fa-solid fa-file-excel"></i> Download 5 Sheet Excel Resmi (.xlsx)
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="loadDataFromServer(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
-            <i class="fa-solid fa-arrows-rotate"></i> Refresh Data
-          </button>
-          <button type="button" onclick="downloadTemplatePeserta()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
-            <i class="fa-solid fa-download"></i> Template
-          </button>
-          <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-upload"></i> Import Excel
-            <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadPesertaPanitia(event)" class="hidden" />
-          </label>
-          <button type="button" onclick="exportStyledExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow">
-            <i class="fa-solid fa-file-excel"></i> Download Excel Resmi (.xlsx)
-          </button>
+        <!-- FILTER 5 SHEET PENILAIAN (MELATI 1, 2, 3, 4, KADER DASAR) -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-bold text-slate-500 mr-1"><i class="fa-solid fa-layer-group"></i> Pilih Sheet Penilaian:</span>
+          <div id="sheet-filter-pills" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
@@ -352,8 +361,8 @@
       <div id="panitia-sebelum" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="px-5 py-3 bg-slate-800 text-white flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="text-sm font-bold">Database Peserta Realtime — Edit Data &amp; Input 5 Nilai UKT</h2>
-            <p class="text-[11px] text-slate-300">Setelah mengedit baris, klik ikon Simpan (💾) di ujung kanan baris agar tersimpan ke Google Sheets.</p>
+            <h2 class="text-sm font-bold">Database Peserta Realtime — Sheet: <span id="label-sheet-aktif" class="text-amber-300">Semua Sheet</span></h2>
+            <p class="text-[11px] text-slate-300">Setelah mengedit baris, klik ikon Simpan (💾) di ujung kanan baris agar tersimpan ke Google Sheets (otomatis pindah sheet jika tingkat ujian diubah).</p>
           </div>
           <button type="button" onclick="tambahBarisKosongPanitia()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold">
             + Tambah Baris Siswa
@@ -365,13 +374,14 @@
             <thead class="bg-slate-100 text-slate-700 uppercase">
               <tr>
                 <th class="p-2 border text-center">No</th>
+                <th class="p-2 border min-w-[95px]">Sheet</th>
                 <th class="p-2 border min-w-[150px]">Nama Siswa</th>
                 <th class="p-2 border min-w-[100px]">Tempat Lahir</th>
                 <th class="p-2 border min-w-[110px]">Tgl Lahir</th>
                 <th class="p-2 border">JK</th>
                 <th class="p-2 border min-w-[110px]">Cabang</th>
                 <th class="p-2 border w-16">Thn TS</th>
-                <th class="p-2 border min-w-[120px]">Tingkat Ujian</th>
+                <th class="p-2 border min-w-[130px]">Tingkat Ujian</th>
                 <th class="p-2 border min-w-[105px]">Status Bayar</th>
                 <th class="p-2 border min-w-[95px]">Berkas</th>
                 <th class="p-2 border w-16 text-center bg-amber-50">AIK/KTS</th>
@@ -392,14 +402,14 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Riwayat Cetak Excel Resmi
+              <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Riwayat Cetak Excel Resmi (5 Sheet)
             </h3>
             <div class="flex gap-2">
               <button type="button" onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
                 <i class="fa-solid fa-print"></i> Print / Simpan PDF
               </button>
               <button type="button" onclick="exportStyledExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-download"></i> Download Ulang Excel (.xlsx)
+                <i class="fa-solid fa-download"></i> Download Ulang 5 Sheet (.xlsx)
               </button>
             </div>
           </div>
@@ -411,7 +421,7 @@
             <div class="font-bold text-sm">PIMPINAN DAERAH 156</div>
             <div class="font-bold text-sm">PERGURUAN SENI BELA DIRI INDONESIA</div>
             <div class="font-extrabold text-base text-red-800">TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM</div>
-            <div class="font-bold text-xs">PANITIA UKT SISWA 2026</div>
+            <div class="font-bold text-xs">PANITIA UKT SISWA 2026 • SHEET: <span id="doc-sheet-title" class="text-red-700">SEMUA SHEET</span></div>
             <div class="font-semibold text-xs text-slate-600" id="doc-tempat-ukt">GOR SEKOLAH MUHAMMADIYAH ASEAN BATU AJI - AHAD, 20 DESEMBER 2026</div>
           </div>
 
@@ -501,7 +511,7 @@
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
           <h2 class="text-lg font-bold text-red-800 mb-1">Mulai Ujian Kenaikan Tingkat (Online)</h2>
           <p class="text-xs text-slate-500 mb-4">
-            Soal dan pilihan jawaban diacak otomatis. Setiap soal diberi waktu <b>1 menit (60 detik)</b> — jika waktu habis, sistem otomatis lanjut ke soal berikutnya. Nilai langsung terupload ke Panitia.
+            Soal dan pilihan jawaban diacak otomatis. Setiap soal diberi waktu <b>1 menit (60 detik)</b> — jika waktu habis, sistem otomatis lanjut ke soal berikutnya. Nilai langsung terupload ke sheet penilaian peserta.
           </p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
             <input type="text" id="ujian-nama" placeholder="Masukkan Nama Lengkap Peserta (sesuai pendaftaran) *" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
@@ -556,7 +566,7 @@
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
           <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Link Khusus Pelatih, Peserta &amp; Orang Tua</span>
           <h3 class="text-lg font-bold text-slate-800 mb-1">Formulir Pendaftaran &amp; Upload Kolektif</h3>
-          <p class="text-xs text-slate-500 mb-4">Scan QR atau bagikan link ini. Data otomatis masuk ke Google Sheets Panitia secara realtime.</p>
+          <p class="text-xs text-slate-500 mb-4">Scan QR atau bagikan link ini. Data otomatis masuk ke 5 sheet penilaian Google Sheets sesuai tingkatan.</p>
           <div id="qr-daftar" class="p-3 bg-white border rounded-xl shadow-sm mb-4"></div>
           <input type="text" id="link-daftar" readonly class="w-full text-xs bg-slate-100 border rounded-lg px-3 py-2 text-center mb-3" />
           <button type="button" onclick="copyLink('link-daftar')" class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
@@ -632,6 +642,30 @@
     // URL WEB APP GOOGLE APPS SCRIPT (SUDAH TERPASANG)
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsH4JbxdBWmFlmajXBDH4EXMnTKbNBCTZqaIDYCUq9funhSpFGZ7zXXHOZRNsTagNBtQ/exec";
+
+    // 5 SHEET PENILAIAN RESMI
+    const LEVEL_SHEETS = ["Melati 1", "Melati 2", "Melati 3", "Melati 4", "Kader Dasar"];
+    let activeSheetFilter = "ALL";
+
+    function getTargetSheetName(tingkatTujuan) {
+      const t = String(tingkatTujuan || "").toUpperCase().trim();
+      if (t.includes("KADER") || t.includes("MC4 KE") || t.includes("MC 4 KE")) return "Kader Dasar";
+      if (t.includes("MC4") || t.includes("MC 4") || t.includes("MELATI 4") || t.includes("MELATI IV")) return "Melati 4";
+      if (t.includes("MC3") || t.includes("MC 3") || t.includes("MELATI 3") || t.includes("MELATI III")) return "Melati 3";
+      if (t.includes("MC2") || t.includes("MC 2") || t.includes("MELATI 2") || t.includes("MELATI II")) return "Melati 2";
+      return "Melati 1";
+    }
+
+    function getDefaultTingkatBySheet(sheetName) {
+      const map = {
+        "Melati 1": "DASAR KE MC 1",
+        "Melati 2": "MC1 KE MC2",
+        "Melati 3": "MC2 KE MC3",
+        "Melati 4": "MC3 KE MC4",
+        "Kader Dasar": "MC4 KE KADER DASAR"
+      };
+      return map[sheetName] || "DASAR KE MC 1";
+    }
 
     const KATEGORI_LIST = [
       { id: "aik-sd", nama: "Al-Islam (Tingkat SD)", field: "aik", icon: "fa-mosque", badge: "Khusus SD" },
@@ -773,13 +807,16 @@
         badge.className = "ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-amber-950";
         return;
       }
-      if (showSpinner) showLoading("Mengambil data terbaru dari Google Sheets...");
+      if (showSpinner) showLoading("Mengambil data terbaru dari 5 Sheet Google Sheets...");
       try {
         const res = await fetch(SCRIPT_URL);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (data.status === "ok") {
-          pesertaList = Array.isArray(data.peserta) ? data.peserta : [];
+          pesertaList = (Array.isArray(data.peserta) ? data.peserta : []).map(p => ({
+            ...p,
+            sheetName: p.sheetName || getTargetSheetName(p.tingkatTujuan)
+          }));
           const extraSoal = Array.isArray(data.soal)
             ? data.soal.filter(s => s && s.tanya && s.id !== "1" && s.id !== "2")
             : [];
@@ -901,6 +938,11 @@
       renderPanitiaTables();
     }
 
+    function setSheetFilter(sheetName) {
+      activeSheetFilter = sheetName;
+      renderPanitiaTables();
+    }
+
     function toggleBuktiField() {
       const checked = document.querySelector('input[name="statusBayar"]:checked');
       const status = checked ? checked.value : "Sudah Bayar";
@@ -959,6 +1001,8 @@
       const statusBayar = document.querySelector('input[name="statusBayar"]:checked').value;
       const namaVal = document.getElementById("p-nama").value.trim();
       const cabangVal = document.getElementById("p-cabang").value.trim();
+      const tingkatTujuanVal = document.getElementById("p-tingkat-tujuan").value;
+      const targetSheet = getTargetSheetName(tingkatTujuanVal);
 
       const dataBaru = {
         id: String(Date.now()),
@@ -972,14 +1016,14 @@
         ortu: document.getElementById("p-ortu").value.trim(),
         wa: document.getElementById("p-wa").value.trim(),
         tingkatAwal: document.getElementById("p-tingkat-awal").value,
-        tingkatTujuan: document.getElementById("p-tingkat-tujuan").value,
+        tingkatTujuan: tingkatTujuanVal,
         statusBayar: statusBayar,
         foto: currentFotoBase64,
         bukti: currentBuktiBase64,
         aik: "", silat: "", org: "", fisik: "", kesehatan: ""
       };
 
-      showLoading("Mengirim data pendaftaran & berkas ke Database Excel...");
+      showLoading(`Menyimpan data ke Sheet "${targetSheet}"...`);
       try {
         const res = await apiPost({ action: "add_peserta", data: dataBaru });
         if (res.status !== "ok") throw new Error(res.message || "Gagal menyimpan");
@@ -993,7 +1037,7 @@
         document.getElementById("ujian-nama").value = namaVal;
         document.getElementById("ujian-cabang").value = cabangVal;
         hideLoading();
-        alert(`Pendaftaran berhasil terekam di Database Panitia (Status: ${statusBayar})! Anda sekarang diarahkan ke Beranda Soal Ujian UKT.`);
+        alert(`Pendaftaran berhasil terekam di Sheet "${targetSheet}" (Status: ${statusBayar})! Anda sekarang diarahkan ke Beranda Soal Ujian UKT.`);
         loadDataFromServer(false);
         switchTab("ujian");
       } catch (err) {
@@ -1009,7 +1053,7 @@
       const cabang = document.getElementById("p-cabang").value.trim() || "-";
       const tujuan = document.getElementById("p-tingkat-tujuan").value || "-";
       const statusBayar = document.querySelector('input[name="statusBayar"]:checked').value;
-      const pesan = `Assalamu'alaikum Panitia UKT Tapak Suci PIMDA 156 Batam.\nSaya mendaftar UKT (20 Desember 2026):\n- Nama: ${nama}\n- Cabang: ${cabang}\n- Target Tingkat: ${tujuan}\n- Status Pembayaran: ${statusBayar}`;
+      const pesan = `Assalamu'alaikum Panitia UKT Tapak Suci PIMDA 156 Batam.\nSaya mendaftar UKT (20 Desember 2026):\n- Nama: ${nama}\n- Cabang: ${cabang}\n- Target Tingkat: ${tujuan} (${getTargetSheetName(tujuan)})\n- Status Pembayaran: ${statusBayar}`;
       window.open(`https://wa.me/${settings.wa}?text=${encodeURIComponent(pesan)}`, "_blank");
     }
 
@@ -1081,12 +1125,13 @@
       document.getElementById("k-count").textContent = kolektifRows.length;
       document.getElementById("k-preview-tbody").innerHTML = kolektifRows.map((r, i) => {
         const foto = cariFotoCocok(r.nama);
+        const sheet = getTargetSheetName(r.tingkatTujuan);
         return `
           <tr>
             <td class="p-2">${i + 1}</td>
             <td class="p-2 font-bold">${escapeHtml(r.nama)}</td>
             <td class="p-2">${escapeHtml(r.cabang)}</td>
-            <td class="p-2">${escapeHtml(r.tingkatTujuan)}</td>
+            <td class="p-2"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold">${escapeHtml(sheet)}</span></td>
             <td class="p-2">${foto ? '<span class="text-emerald-700 font-bold">Cocok</span>' : '<span class="text-slate-400">-</span>'}</td>
           </tr>
         `;
@@ -1107,7 +1152,7 @@
         foto: cariFotoCocok(r.nama)
       }));
 
-      showLoading(`Menyimpan ${payloadList.length} siswa ke Database Excel...`);
+      showLoading(`Menyimpan ${payloadList.length} siswa ke masing-masing Sheet Penilaian...`);
       try {
         const res = await apiPost({
           action: "add_kolektif",
@@ -1129,7 +1174,7 @@
         document.getElementById("k-foto-info").textContent = "Bisa pilih banyak foto sekaligus (beri nama file sesuai nama siswa agar otomatis cocok).";
 
         hideLoading();
-        alert(`${jml} siswa berhasil terekam di Database Panitia (Status: ${statusBayar})! Silakan lanjut ke Beranda Soal UKT.`);
+        alert(`${jml} siswa berhasil terekam dan otomatis dipisahkan ke 5 Sheet Penilaian (Status: ${statusBayar})! Silakan lanjut ke Beranda Soal UKT.`);
         loadDataFromServer(false);
         switchTab("ujian");
       } catch (err) {
@@ -1146,29 +1191,72 @@
       window.open(`https://wa.me/${settings.wa}?text=${encodeURIComponent(pesan)}`, "_blank");
     }
 
-    // ==================== PANEL PANITIA ====================
+    // ==================== PANEL PANITIA (5 SHEET PENILAIAN) ====================
+    function renderSheetFilterPills() {
+      const container = document.getElementById("sheet-filter-pills");
+      if (!container) return;
+
+      const pills = [
+        { key: "ALL", label: "Semua", count: pesertaList.length },
+        ...LEVEL_SHEETS.map(s => ({
+          key: s,
+          label: s,
+          count: pesertaList.filter(p => (p.sheetName || getTargetSheetName(p.tingkatTujuan)) === s).length
+        }))
+      ];
+
+      container.innerHTML = pills.map(pill => `
+        <button type="button" onclick="setSheetFilter('${pill.key}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${activeSheetFilter === pill.key ? 'sheet-pill-active' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+          ${escapeHtml(pill.label)} <span class="ml-1 opacity-80">(${pill.count})</span>
+        </button>
+      `).join("");
+
+      const labelText = activeSheetFilter === "ALL" ? "Semua Sheet (Melati 1 - Kader Dasar)" : activeSheetFilter;
+      const elLabel = document.getElementById("label-sheet-aktif");
+      if (elLabel) elLabel.textContent = labelText;
+      const elDocTitle = document.getElementById("doc-sheet-title");
+      if (elDocTitle) elDocTitle.textContent = labelText.toUpperCase();
+    }
+
     function renderPanitiaTables() {
+      renderSheetFilterPills();
+
+      // Simpan index asli agar edit/hapus tetap akurat saat filter aktif
+      const filteredItems = pesertaList
+        .map((p, origIdx) => ({ p, origIdx, sheet: p.sheetName || getTargetSheetName(p.tingkatTujuan) }))
+        .filter(item => activeSheetFilter === "ALL" || item.sheet === activeSheetFilter);
+
       const tbodyEdit = document.getElementById("tabel-panitia-edit");
-      if (!pesertaList.length) {
-        tbodyEdit.innerHTML = `<tr><td colspan="16" class="p-6 text-center text-slate-400">Belum ada data peserta di Database.</td></tr>`;
+      if (!filteredItems.length) {
+        tbodyEdit.innerHTML = `<tr><td colspan="17" class="p-6 text-center text-slate-400">Belum ada data peserta pada sheet ini.</td></tr>`;
       } else {
-        tbodyEdit.innerHTML = pesertaList.map((p, idx) => `
+        tbodyEdit.innerHTML = filteredItems.map(({ p, origIdx, sheet }, viewIdx) => `
           <tr class="hover:bg-amber-50/40">
-            <td class="p-1.5 border text-center font-bold">${idx + 1}</td>
-            <td class="p-1 border"><input type="text" value="${escapeHtml(p.nama)}" oninput="updateFieldLocal(${idx}, 'nama', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
-            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tempat)}" oninput="updateFieldLocal(${idx}, 'tempat', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
-            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tgl)}" oninput="updateFieldLocal(${idx}, 'tgl', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
+            <td class="p-1.5 border text-center font-bold">${viewIdx + 1}</td>
+            <td class="p-1 border text-center"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[10px] whitespace-nowrap">${escapeHtml(sheet)}</span></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.nama)}" oninput="updateFieldLocal(${origIdx}, 'nama', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tempat)}" oninput="updateFieldLocal(${origIdx}, 'tempat', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tgl)}" oninput="updateFieldLocal(${origIdx}, 'tgl', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
             <td class="p-1 border">
-              <select onchange="updateFieldLocal(${idx}, 'jk', this.value)" class="bg-transparent outline-none">
+              <select onchange="updateFieldLocal(${origIdx}, 'jk', this.value)" class="bg-transparent outline-none">
                 <option value="PA" ${p.jk === "PA" ? "selected" : ""}>PA</option>
                 <option value="PI" ${p.jk === "PI" ? "selected" : ""}>PI</option>
               </select>
             </td>
-            <td class="p-1 border"><input type="text" value="${escapeHtml(p.cabang)}" oninput="updateFieldLocal(${idx}, 'cabang', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
-            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tahunMasuk)}" oninput="updateFieldLocal(${idx}, 'tahunMasuk', this.value)" class="w-full px-1 py-1 text-center outline-none bg-transparent" /></td>
-            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tingkatTujuan)}" oninput="updateFieldLocal(${idx}, 'tingkatTujuan', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.cabang)}" oninput="updateFieldLocal(${origIdx}, 'cabang', this.value)" class="w-full px-1 py-1 outline-none bg-transparent" /></td>
+            <td class="p-1 border"><input type="text" value="${escapeHtml(p.tahunMasuk)}" oninput="updateFieldLocal(${origIdx}, 'tahunMasuk', this.value)" class="w-full px-1 py-1 text-center outline-none bg-transparent" /></td>
             <td class="p-1 border">
-              <select onchange="updateFieldLocal(${idx}, 'statusBayar', this.value)" class="bg-transparent outline-none font-semibold ${p.statusBayar === "Sudah Bayar" ? "text-emerald-700" : "text-amber-700"}">
+              <select onchange="updateFieldLocal(${origIdx}, 'tingkatTujuan', this.value)" class="bg-transparent outline-none text-[11px]">
+                <option value="DASAR KE MC 1" ${sheet === "Melati 1" ? "selected" : ""}>DASAR KE MC 1</option>
+                <option value="MC1 KE MC2" ${sheet === "Melati 2" ? "selected" : ""}>MC1 KE MC2</option>
+                <option value="MC2 KE MC3" ${sheet === "Melati 3" ? "selected" : ""}>MC2 KE MC3</option>
+                <option value="MC3 KE MC4" ${sheet === "Melati 4" ? "selected" : ""}>MC3 KE MC4</option>
+                <option value="MC4 KE KADER DASAR" ${sheet === "Kader Dasar" ? "selected" : ""}>MC4 KE KADER DASAR</option>
+              </select>
+            </td>
+            <td class="p-1 border">
+              <select onchange="updateFieldLocal(${origIdx}, 'statusBayar', this.value)" class="bg-transparent outline-none font-semibold ${p.statusBayar === "Sudah Bayar" ? "text-emerald-700" : "text-amber-700"}">
                 <option value="Sudah Bayar" ${p.statusBayar === "Sudah Bayar" ? "selected" : ""}>Sudah Bayar</option>
                 <option value="Belum Bayar" ${p.statusBayar !== "Sudah Bayar" ? "selected" : ""}>Belum Bayar</option>
               </select>
@@ -1177,26 +1265,26 @@
               <div>${p.foto ? `<a href="${escapeHtml(p.foto)}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 underline font-semibold">Pas Foto</a>` : `<span class="text-slate-400">No Foto</span>`}</div>
               <div>${p.bukti ? `<a href="${escapeHtml(p.bukti)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-semibold">Bukti Bayar</a>` : `<span class="text-slate-400">No Bukti</span>`}</div>
             </td>
-            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.aik ?? ""}" oninput="updateFieldLocal(${idx}, 'aik', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
-            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.silat ?? ""}" oninput="updateFieldLocal(${idx}, 'silat', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
-            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.org ?? ""}" oninput="updateFieldLocal(${idx}, 'org', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
-            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.fisik ?? ""}" oninput="updateFieldLocal(${idx}, 'fisik', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
-            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.kesehatan ?? ""}" oninput="updateFieldLocal(${idx}, 'kesehatan', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.aik ?? ""}" oninput="updateFieldLocal(${origIdx}, 'aik', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.silat ?? ""}" oninput="updateFieldLocal(${origIdx}, 'silat', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.org ?? ""}" oninput="updateFieldLocal(${origIdx}, 'org', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.fisik ?? ""}" oninput="updateFieldLocal(${origIdx}, 'fisik', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
+            <td class="p-1 border bg-amber-50/40"><input type="number" step="0.01" value="${p.kesehatan ?? ""}" oninput="updateFieldLocal(${origIdx}, 'kesehatan', this.value)" class="w-full px-1 py-1 text-center bg-transparent outline-none" /></td>
             <td class="p-1 border text-center space-x-1">
-              <button type="button" id="btn-save-row-${idx}" onclick="simpanEditBaris(${idx})" title="Simpan ke Google Sheets" class="text-emerald-600 hover:text-emerald-800 px-1"><i class="fa-solid fa-floppy-disk"></i></button>
-              <button type="button" onclick="hapusPesertaIdx(${idx})" title="Hapus" class="text-red-600 hover:text-red-800 px-1"><i class="fa-solid fa-trash"></i></button>
+              <button type="button" id="btn-save-row-${origIdx}" onclick="simpanEditBaris(${origIdx})" title="Simpan ke Google Sheets" class="text-emerald-600 hover:text-emerald-800 px-1"><i class="fa-solid fa-floppy-disk"></i></button>
+              <button type="button" onclick="hapusPesertaIdx(${origIdx})" title="Hapus" class="text-red-600 hover:text-red-800 px-1"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>
         `).join("");
       }
 
       const tbodySesudah = document.getElementById("tabel-sesudah-excel");
-      if (!pesertaList.length) {
-        tbodySesudah.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400 border border-slate-300">Belum ada data peserta.</td></tr>`;
+      if (!filteredItems.length) {
+        tbodySesudah.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400 border border-slate-300">Belum ada data peserta pada sheet ini.</td></tr>`;
       } else {
-        tbodySesudah.innerHTML = pesertaList.map((p, idx) => `
+        tbodySesudah.innerHTML = filteredItems.map(({ p }, viewIdx) => `
           <tr class="text-center">
-            <td class="p-1.5 border border-slate-300">${idx + 1}</td>
+            <td class="p-1.5 border border-slate-300">${viewIdx + 1}</td>
             <td class="p-1.5 border border-slate-300 text-left font-semibold">${escapeHtml((p.nama || "").toUpperCase())}</td>
             <td class="p-1.5 border border-slate-300">${escapeHtml((p.tempat || "").toUpperCase())}</td>
             <td class="p-1.5 border border-slate-300">${escapeHtml(p.tgl || "")}</td>
@@ -1234,6 +1322,9 @@
     function updateFieldLocal(idx, field, val) {
       if (!pesertaList[idx]) return;
       pesertaList[idx][field] = val;
+      if (field === "tingkatTujuan") {
+        pesertaList[idx].sheetName = getTargetSheetName(val);
+      }
       const saveBtn = document.getElementById("btn-save-row-" + idx);
       if (saveBtn) {
         saveBtn.classList.remove("text-emerald-600");
@@ -1247,15 +1338,12 @@
       showLoading("Menyimpan perubahan ke Google Sheets...");
       try {
         const res = await apiPost({ action: "update_peserta", data: p });
-        hideLoading();
         if (res.status === "ok") {
-          const saveBtn = document.getElementById("btn-save-row-" + idx);
-          if (saveBtn) {
-            saveBtn.classList.remove("text-amber-600", "animate-pulse");
-            saveBtn.classList.add("text-emerald-600");
-          }
-          alert("Perubahan berhasil disimpan ke Database Excel!");
+          await loadDataFromServer(false);
+          hideLoading();
+          alert(`Perubahan berhasil disimpan di Sheet "${res.sheet || getTargetSheetName(p.tingkatTujuan)}"!`);
         } else {
+          hideLoading();
           alert("Gagal menyimpan: " + (res.message || "Error tidak diketahui"));
         }
       } catch (err) {
@@ -1265,13 +1353,14 @@
     }
 
     async function tambahBarisKosongPanitia() {
+      const targetSheet = activeSheetFilter === "ALL" ? "Melati 1" : activeSheetFilter;
       const baru = {
         id: String(Date.now()), nama: "SISWA BARU", tempat: "BATAM", tgl: "-", jk: "PA", cabang: "-",
         tahunMasuk: "2026", alamat: "-", ortu: "-", wa: "-", tingkatAwal: "DASAR",
-        tingkatTujuan: "DASAR KE MC 1", statusBayar: "Belum Bayar",
+        tingkatTujuan: getDefaultTingkatBySheet(targetSheet), statusBayar: "Belum Bayar",
         foto: "", bukti: "", aik: "", silat: "", org: "", fisik: "", kesehatan: ""
       };
-      showLoading("Menambahkan baris baru ke Database Excel...");
+      showLoading(`Menambahkan baris baru ke Sheet "${targetSheet}"...`);
       try {
         const res = await apiPost({ action: "add_peserta", data: baru });
         if (res.status !== "ok") throw new Error(res.message || "Gagal menambah baris");
@@ -1321,12 +1410,12 @@
           foto: ""
         }));
         if (!payloadList.length) return alert("Tidak ada baris siswa ditemukan.");
-        showLoading(`Mengimpor ${payloadList.length} siswa ke Database Excel...`);
+        showLoading(`Mengimpor ${payloadList.length} siswa ke 5 Sheet Penilaian...`);
         const res = await apiPost({ action: "add_kolektif", data: payloadList, sharedBukti: "" });
         if (res.status !== "ok") throw new Error(res.message || "Gagal impor");
         await loadDataFromServer(false);
         hideLoading();
-        alert(`${payloadList.length} data peserta berhasil diimpor ke Database!`);
+        alert(`${payloadList.length} data peserta berhasil diimpor ke masing-masing Sheet Penilaian!`);
       } catch (err) {
         hideLoading();
         alert("Gagal impor: " + err.message);
@@ -1418,7 +1507,6 @@
       const rawSoal = soalList.filter(s => s.kategori === katObj.nama);
       if (!rawSoal.length) return alert("Belum ada soal pada kategori ini.");
 
-      // Acak urutan soal + acak posisi opsi A, B, C, D untuk setiap soal
       const letters = ["A", "B", "C", "D"];
       ujianAktifSoal = shuffleArray(rawSoal).map(s => {
         const origKey = String(s.kunci || "A").toUpperCase();
@@ -1477,7 +1565,6 @@
         </div>
       `;
 
-      // Mulai timer 60 detik (1 menit)
       sisaDetik = 60;
       updateTimerUI();
       soalTimerInterval = setInterval(() => {
@@ -1537,7 +1624,7 @@
       const nama = document.getElementById("ujian-nama").value.trim();
       const cabang = document.getElementById("ujian-cabang").value.trim();
 
-      showLoading("Mengupload nilai ujian ke sistem penilaian Panitia...");
+      showLoading("Mengupload nilai ujian ke sheet penilaian Panitia...");
       try {
         const res = await apiPost({
           action: "save_nilai",
@@ -1545,7 +1632,7 @@
         });
         if (res.status !== "ok") throw new Error(res.message || "Gagal menyimpan nilai");
         hideLoading();
-        alert(`Ujian Selesai & Nilai Berhasil Terupload ke Sistem Panitia!\nMateri: ${ujianAktifKategoriObj.nama}\nBenar: ${benar} dari ${ujianAktifSoal.length}\nSkor: ${skor}`);
+        alert(`Ujian Selesai & Nilai Berhasil Terupload ke Sheet "${res.sheet || "Penilaian"}"!\nMateri: ${ujianAktifKategoriObj.nama}\nBenar: ${benar} dari ${ujianAktifSoal.length}\nSkor: ${skor}`);
         document.getElementById("ujian-aktif").classList.add("hidden");
         document.getElementById("ujian-beranda").classList.remove("hidden");
       } catch (err) {
@@ -1558,11 +1645,10 @@
 
     // ==================== TEMPLATE EXCEL ====================
     function downloadTemplatePeserta() {
-      const ws = XLSX.utils.json_to_sheet([{
-        Nama: "KEVIN EKA PRASETYO", TempatLahir: "BATAM", TanggalLahir: "03 Juni 2012",
-        JK: "PA", Cabang: "SEI BEDUK", TahunMasuk: "2024", TingkatTujuan: "DASAR KE MC 1",
-        Alamat: "Perum Bukit Kemuning, Batam", NamaOrangTua: "Bapak Budi", WA: "081234567890"
-      }]);
+      const ws = XLSX.utils.json_to_sheet([
+        { Nama: "KEVIN EKA PRASETYO", TempatLahir: "BATAM", TanggalLahir: "03 Juni 2012", JK: "PA", Cabang: "SEI BEDUK", TahunMasuk: "2024", TingkatTujuan: "DASAR KE MC 1", Alamat: "Perum Bukit Kemuning, Batam", NamaOrangTua: "Bapak Budi", WA: "081234567890" },
+        { Nama: "SITI AISYAH", TempatLahir: "BATAM", TanggalLahir: "15 Mei 2011", JK: "PI", Cabang: "SEI BEDUK", TahunMasuk: "2023", TingkatTujuan: "MC1 KE MC2", Alamat: "Tanjung Piayu, Batam", NamaOrangTua: "Ibu Ani", WA: "081298765432" }
+      ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Form_Kolektif_UKT");
       XLSX.writeFile(wb, "Form_Excel_Pendaftaran_Kolektif_UKT.xlsx");
@@ -1607,7 +1693,7 @@
       }
     }
 
-    // ==================== EXPORT EXCEL RESMI + TTD & STEMPEL ====================
+    // ==================== EXPORT 5 SHEET EXCEL RESMI + TTD & STEMPEL ====================
     function generateDefaultStampBase64() {
       const c = document.createElement("canvas");
       c.width = 260; c.height = 140;
@@ -1640,106 +1726,119 @@
     }
 
     async function exportStyledExcel() {
-      showLoading("Menyusun file Excel resmi (.xlsx)...");
+      showLoading("Menyusun 5 Sheet Penilaian Excel Resmi (.xlsx)...");
       try {
         const wb = new ExcelJS.Workbook();
-        const ws = wb.addWorksheet("REKAP_NILAI_UKT");
-
-        const kop = [
-          "PIMPINAN DAERAH 156",
-          "PERGURUAN SENI BELA DIRI INDONESIA",
-          "TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM",
-          "PANITIA UKT SISWA 2026",
-          settings.tempatUkt || "GOR SEKOLAH MUHAMMADIYAH ASEAN - AHAD, 20 DESEMBER 2026"
-        ];
-        kop.forEach((text, i) => {
-          const r = i + 1;
-          ws.mergeCells(`A${r}:N${r}`);
-          const cell = ws.getCell(`A${r}`);
-          cell.value = text;
-          cell.font = { name: "Calibri", size: i < 3 ? 13 : 11, bold: true, color: { argb: i === 2 ? "FF991B1B" : "FF000000" } };
-          cell.alignment = { horizontal: "center", vertical: "middle" };
-        });
-
-        const headersLeft = ["No.", "NAMA SISWA", "TEMPAT LAHIR", "TANGGAL, BULAN, TAHUN LAHIR", "JENIS KELAMIN", "NAMA CABANG LATIHAN", "TAHUN MASUK TS", "UJIAN KE TINGKAT BERAPA", "STATUS BAYAR"];
-        headersLeft.forEach((h, idx) => {
-          const col = idx + 1;
-          ws.mergeCells(7, col, 8, col);
-          ws.getCell(7, col).value = h;
-        });
-
-        ws.mergeCells("J7:N7");
-        ws.getCell("J7").value = "NILAI UJIAN";
-        const subNilai = ["Al-Islam / Ke-Muhammadiyahan", "Ilmu Pencak Silat", "Pengetahuan Organisasi", "Pembinaan Fisik dan Mental", "Kesehatan Olahraga"];
-        subNilai.forEach((s, idx) => { ws.getCell(8, 10 + idx).value = s; });
-
-        [7, 8].forEach(r => {
-          ws.getRow(r).height = 28;
-          for (let c = 1; c <= 14; c++) {
-            const cell = ws.getCell(r, c);
-            cell.font = { bold: true, size: 10, color: { argb: "FFFFFFFF" } };
-            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF991B1B" } };
-            cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-            cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
-          }
-        });
-
-        pesertaList.forEach((p, idx) => {
-          const rowNum = 9 + idx;
-          const row = ws.getRow(rowNum);
-          row.values = [
-            idx + 1,
-            (p.nama || "").toUpperCase(),
-            (p.tempat || "").toUpperCase(),
-            p.tgl || "",
-            p.jk || "PA",
-            (p.cabang || "").toUpperCase(),
-            p.tahunMasuk || "",
-            (p.tingkatTujuan || "").toUpperCase(),
-            p.statusBayar || "Belum Bayar",
-            p.aik !== "" && p.aik !== undefined ? Number(p.aik) : "",
-            p.silat !== "" && p.silat !== undefined ? Number(p.silat) : "",
-            p.org !== "" && p.org !== undefined ? Number(p.org) : "",
-            p.fisik !== "" && p.fisik !== undefined ? Number(p.fisik) : "",
-            p.kesehatan !== "" && p.kesehatan !== undefined ? Number(p.kesehatan) : ""
-          ];
-          row.height = 20;
-          for (let c = 1; c <= 14; c++) {
-            const cell = ws.getCell(rowNum, c);
-            cell.font = { name: "Calibri", size: 10 };
-            cell.alignment = { horizontal: c === 2 || c === 6 ? "left" : "center", vertical: "middle" };
-            cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
-          }
-        });
-
-        ws.columns = [
-          { width: 6 }, { width: 28 }, { width: 16 }, { width: 22 }, { width: 10 },
-          { width: 20 }, { width: 14 }, { width: 20 }, { width: 14 },
-          { width: 16 }, { width: 14 }, { width: 16 }, { width: 16 }, { width: 15 }
-        ];
-
-        const signStart = 9 + pesertaList.length + 2;
-        ws.mergeCells(`J${signStart}:N${signStart}`);
-        ws.getCell(`J${signStart}`).value = "Batam, 20 Desember 2026";
-        ws.getCell(`J${signStart}`).alignment = { horizontal: "center" };
-
-        ws.mergeCells(`J${signStart + 1}:N${signStart + 1}`);
-        ws.getCell(`J${signStart + 1}`).value = "Pimpinan Daerah 156 Tapak Suci Putera Muhammadiyah Kota Batam";
-        ws.getCell(`J${signStart + 1}`).font = { bold: true, size: 10 };
-        ws.getCell(`J${signStart + 1}`).alignment = { horizontal: "center", wrapText: true };
-
         const stampBase64 = settings.ttd || generateDefaultStampBase64();
         const imgExt = stampBase64.startsWith("data:image/jpeg") ? "jpeg" : "png";
         const imgId = wb.addImage({ base64: stampBase64, extension: imgExt });
-        ws.addImage(imgId, {
-          tl: { col: 10, row: signStart + 1.5 },
-          ext: { width: 210, height: 110 }
-        });
 
-        ws.mergeCells(`J${signStart + 7}:N${signStart + 7}`);
-        ws.getCell(`J${signStart + 7}`).value = settings.pimpinan || "Pimpinan Daerah 156 Tapak Suci Kota Batam";
-        ws.getCell(`J${signStart + 7}`).font = { bold: true, underline: true, size: 10 };
-        ws.getCell(`J${signStart + 7}`).alignment = { horizontal: "center" };
+        const headersLeft = [
+          "No.", "NAMA SISWA", "TEMPAT LAHIR", "TANGGAL, BULAN, TAHUN LAHIR",
+          "JENIS KELAMIN", "NAMA CABANG LATIHAN", "TAHUN MASUK TS",
+          "UJIAN KE TINGKAT BERAPA", "STATUS BAYAR"
+        ];
+        const subNilai = [
+          "Al-Islam / Ke-Muhammadiyahan", "Ilmu Pencak Silat",
+          "Pengetahuan Organisasi", "Pembinaan Fisik dan Mental", "Kesehatan Olahraga"
+        ];
+
+        // Buat 5 Sheet terpisah: MELATI 1, MELATI 2, MELATI 3, MELATI 4, KADER DASAR
+        LEVEL_SHEETS.forEach(sheetName => {
+          const ws = wb.addWorksheet(sheetName.toUpperCase());
+          const dataSheet = pesertaList.filter(p => (p.sheetName || getTargetSheetName(p.tingkatTujuan)) === sheetName);
+
+          const kop = [
+            "PIMPINAN DAERAH 156",
+            "PERGURUAN SENI BELA DIRI INDONESIA",
+            "TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM",
+            `PANITIA UKT SISWA 2026 • PENILAIAN ${sheetName.toUpperCase()}`,
+            settings.tempatUkt || "GOR SEKOLAH MUHAMMADIYAH ASEAN - AHAD, 20 DESEMBER 2026"
+          ];
+          kop.forEach((text, i) => {
+            const r = i + 1;
+            ws.mergeCells(`A${r}:N${r}`);
+            const cell = ws.getCell(`A${r}`);
+            cell.value = text;
+            cell.font = { name: "Calibri", size: i < 3 ? 13 : 11, bold: true, color: { argb: i === 2 ? "FF991B1B" : "FF000000" } };
+            cell.alignment = { horizontal: "center", vertical: "middle" };
+          });
+
+          headersLeft.forEach((h, idx) => {
+            const col = idx + 1;
+            ws.mergeCells(7, col, 8, col);
+            ws.getCell(7, col).value = h;
+          });
+
+          ws.mergeCells("J7:N7");
+          ws.getCell("J7").value = "NILAI UJIAN";
+          subNilai.forEach((s, idx) => { ws.getCell(8, 10 + idx).value = s; });
+
+          [7, 8].forEach(r => {
+            ws.getRow(r).height = 28;
+            for (let c = 1; c <= 14; c++) {
+              const cell = ws.getCell(r, c);
+              cell.font = { bold: true, size: 10, color: { argb: "FFFFFFFF" } };
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF991B1B" } };
+              cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+              cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+            }
+          });
+
+          dataSheet.forEach((p, idx) => {
+            const rowNum = 9 + idx;
+            const row = ws.getRow(rowNum);
+            row.values = [
+              idx + 1,
+              (p.nama || "").toUpperCase(),
+              (p.tempat || "").toUpperCase(),
+              p.tgl || "",
+              p.jk || "PA",
+              (p.cabang || "").toUpperCase(),
+              p.tahunMasuk || "",
+              (p.tingkatTujuan || "").toUpperCase(),
+              p.statusBayar || "Belum Bayar",
+              p.aik !== "" && p.aik !== undefined ? Number(p.aik) : "",
+              p.silat !== "" && p.silat !== undefined ? Number(p.silat) : "",
+              p.org !== "" && p.org !== undefined ? Number(p.org) : "",
+              p.fisik !== "" && p.fisik !== undefined ? Number(p.fisik) : "",
+              p.kesehatan !== "" && p.kesehatan !== undefined ? Number(p.kesehatan) : ""
+            ];
+            row.height = 20;
+            for (let c = 1; c <= 14; c++) {
+              const cell = ws.getCell(rowNum, c);
+              cell.font = { name: "Calibri", size: 10 };
+              cell.alignment = { horizontal: c === 2 || c === 6 ? "left" : "center", vertical: "middle" };
+              cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+            }
+          });
+
+          ws.columns = [
+            { width: 6 }, { width: 28 }, { width: 16 }, { width: 22 }, { width: 10 },
+            { width: 20 }, { width: 14 }, { width: 20 }, { width: 14 },
+            { width: 16 }, { width: 14 }, { width: 16 }, { width: 16 }, { width: 15 }
+          ];
+
+          const signStart = 9 + Math.max(dataSheet.length, 1) + 2;
+          ws.mergeCells(`J${signStart}:N${signStart}`);
+          ws.getCell(`J${signStart}`).value = "Batam, 20 Desember 2026";
+          ws.getCell(`J${signStart}`).alignment = { horizontal: "center" };
+
+          ws.mergeCells(`J${signStart + 1}:N${signStart + 1}`);
+          ws.getCell(`J${signStart + 1}`).value = "Pimpinan Daerah 156 Tapak Suci Putera Muhammadiyah Kota Batam";
+          ws.getCell(`J${signStart + 1}`).font = { bold: true, size: 10 };
+          ws.getCell(`J${signStart + 1}`).alignment = { horizontal: "center", wrapText: true };
+
+          ws.addImage(imgId, {
+            tl: { col: 10, row: signStart + 1.5 },
+            ext: { width: 210, height: 110 }
+          });
+
+          ws.mergeCells(`J${signStart + 7}:N${signStart + 7}`);
+          ws.getCell(`J${signStart + 7}`).value = settings.pimpinan || "Pimpinan Daerah 156 Tapak Suci Kota Batam";
+          ws.getCell(`J${signStart + 7}`).font = { bold: true, underline: true, size: 10 };
+          ws.getCell(`J${signStart + 7}`).alignment = { horizontal: "center" };
+        });
 
         const wsSoal = wb.addWorksheet("BANK_SOAL_UKT");
         wsSoal.addRow(["No", "Kategori", "Pertanyaan", "A", "B", "C", "D", "Kunci"]);
@@ -1747,7 +1846,7 @@
           wsSoal.addRow([idx + 1, s.kategori, s.tanya, s.a, s.b, s.c, s.d, s.kunci]);
         });
 
-        const fileName = "REKAP_NILAI_UKT_PIMDA_156_BATAM_2026.xlsx";
+        const fileName = "REKAP_NILAI_UKT_5_SHEET_PIMDA_156_BATAM_2026.xlsx";
         const buffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
         const url = URL.createObjectURL(blob);
