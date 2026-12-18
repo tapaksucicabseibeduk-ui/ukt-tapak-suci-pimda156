@@ -500,7 +500,9 @@
       <div id="ujian-beranda">
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
           <h2 class="text-lg font-bold text-red-800 mb-1">Mulai Ujian Kenaikan Tingkat (Online)</h2>
-          <p class="text-xs text-slate-500 mb-4">Pilih kategori sesuai jenjang sekolah Anda (<b>Al-Islam SD</b> atau <b>Al-Islam SMP/SMA</b>) serta <b>Organisasi &amp; Kemuhammadiyahan (SD/SMP/SMA)</b>. Nilai otomatis masuk ke sistem penilaian Panitia.</p>
+          <p class="text-xs text-slate-500 mb-4">
+            Soal dan pilihan jawaban diacak otomatis. Setiap soal diberi waktu <b>1 menit (60 detik)</b> — jika waktu habis, sistem otomatis lanjut ke soal berikutnya. Nilai langsung terupload ke Panitia.
+          </p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
             <input type="text" id="ujian-nama" placeholder="Masukkan Nama Lengkap Peserta (sesuai pendaftaran) *" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
             <input type="text" id="ujian-cabang" placeholder="Cabang / Unit Latihan *" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
@@ -509,18 +511,42 @@
         </div>
       </div>
 
-      <div id="ujian-aktif" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-        <div class="flex items-center justify-between border-b pb-3">
+      <!-- TAMPILAN UJIAN AKTIF (1 SOAL PER LAYAR + TIMER 60 DETIK) -->
+      <div id="ujian-aktif" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5 max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
-            <h3 class="font-bold text-red-800 text-lg" id="ujian-judul-kategori">Kategori Ujian</h3>
+            <h3 class="font-bold text-red-800 text-base md:text-lg" id="ujian-judul-kategori">Kategori Ujian</h3>
             <p class="text-xs text-slate-500" id="ujian-info-peserta"></p>
           </div>
-          <button type="button" onclick="batalUjian()" class="text-xs text-slate-500 hover:text-red-700 font-semibold">Kembali ke Beranda Soal</button>
+          <div class="flex items-center gap-3">
+            <div id="timer-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-sm flex items-center gap-2 border border-amber-300">
+              <i class="fa-solid fa-stopwatch"></i>
+              <span id="timer-text">01:00</span>
+            </div>
+            <button type="button" onclick="batalUjian()" class="text-xs text-slate-500 hover:text-red-700 font-semibold">Batal</button>
+          </div>
         </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold text-slate-600">
+            <span id="ujian-progress-label">Soal 1 dari 16</span>
+            <span class="text-slate-400">Waktu: 1 menit / soal</span>
+          </div>
+          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+            <div id="ujian-progress-bar" class="bg-red-700 h-2 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Kontainer 1 Soal Aktif -->
         <div id="ujian-daftar-soal" class="space-y-4"></div>
-        <button type="button" id="btn-submit-ujian" onclick="submitUjian()" class="bg-red-700 hover:bg-red-800 text-white px-6 py-3 rounded-xl font-bold text-sm shadow">
-          <i class="fa-solid fa-check-double"></i> Selesai &amp; Upload Nilai ke Panitia
-        </button>
+
+        <!-- Tombol Lanjut / Selesai -->
+        <div class="flex justify-end pt-2">
+          <button type="button" id="btn-next-soal" onclick="lanjutSoalBerikutnya(false)" class="bg-red-700 hover:bg-red-800 text-white px-6 py-3 rounded-xl font-bold text-sm shadow flex items-center gap-2 transition">
+            <span id="btn-next-label">Soal Berikutnya</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -607,7 +633,6 @@
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsH4JbxdBWmFlmajXBDH4EXMnTKbNBCTZqaIDYCUq9funhSpFGZ7zXXHOZRNsTagNBtQ/exec";
 
-    // KATEGORI SOAL: Al-Islam SD (16 soal), Al-Islam SMP/SMA (18 soal), Organisasi & Kemuhammadiyahan SD/SMP/SMA (18 soal)
     const KATEGORI_LIST = [
       { id: "aik-sd", nama: "Al-Islam (Tingkat SD)", field: "aik", icon: "fa-mosque", badge: "Khusus SD" },
       { id: "aik-smpsma", nama: "Al-Islam (Tingkat SMP / SMA)", field: "aik", icon: "fa-book-quran", badge: "SMP & SMA" },
@@ -755,7 +780,6 @@
         const data = await res.json();
         if (data.status === "ok") {
           pesertaList = Array.isArray(data.peserta) ? data.peserta : [];
-          // Gabungkan soal resmi bawaan (52 soal) dengan soal tambahan dari Google Sheets
           const extraSoal = Array.isArray(data.soal)
             ? data.soal.filter(s => s && s.tanya && s.id !== "1" && s.id !== "2")
             : [];
@@ -844,6 +868,7 @@
 
     function switchTab(tab) {
       if (tab === "panitia" && !isPanitia) return;
+      stopSoalTimer();
       ["daftar", "panitia", "ujian", "share"].forEach(t => {
         document.getElementById("view-" + t).classList.add("hidden");
         const btn = document.getElementById("tab-" + t);
@@ -1308,9 +1333,29 @@
       }
     }
 
-    // ==================== SOAL UJIAN UKT ====================
+    // ==================== SOAL UJIAN UKT (ACAK SOAL & OPSI + TIMER 60 DETIK) ====================
     let ujianAktifSoal = [];
     let ujianAktifKategoriObj = null;
+    let currentSoalIdx = 0;
+    let jawabanUser = [];
+    let soalTimerInterval = null;
+    let sisaDetik = 60;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function stopSoalTimer() {
+      if (soalTimerInterval) {
+        clearInterval(soalTimerInterval);
+        soalTimerInterval = null;
+      }
+    }
 
     function renderKategoriCards() {
       const container = document.getElementById("kategori-cards");
@@ -1326,7 +1371,7 @@
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${escapeHtml(k.badge)}</span>
               </div>
               <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(k.nama)}</h4>
-              <p class="text-xs text-slate-500 mt-1">${jml} Soal tersedia</p>
+              <p class="text-xs text-slate-500 mt-1">${jml} Soal • 1 Menit/Soal (Acak)</p>
             </div>
             <button type="button" onclick="mulaiUjian('${k.id}')" class="mt-4 w-full bg-red-700 hover:bg-red-800 text-white py-2 rounded-lg text-xs font-bold transition">
               Kerjakan Soal
@@ -1370,52 +1415,124 @@
       const katObj = KATEGORI_LIST.find(k => k.id === katId);
       if (!katObj) return;
 
-      ujianAktifSoal = soalList.filter(s => s.kategori === katObj.nama);
-      if (!ujianAktifSoal.length) return alert("Belum ada soal pada kategori ini.");
+      const rawSoal = soalList.filter(s => s.kategori === katObj.nama);
+      if (!rawSoal.length) return alert("Belum ada soal pada kategori ini.");
+
+      // Acak urutan soal + acak posisi opsi A, B, C, D untuk setiap soal
+      const letters = ["A", "B", "C", "D"];
+      ujianAktifSoal = shuffleArray(rawSoal).map(s => {
+        const origKey = String(s.kunci || "A").toUpperCase();
+        const opsi = shuffleArray([
+          { text: s.a, isCorrect: origKey === "A" },
+          { text: s.b, isCorrect: origKey === "B" },
+          { text: s.c, isCorrect: origKey === "C" },
+          { text: s.d, isCorrect: origKey === "D" }
+        ]);
+        const newKeyIdx = opsi.findIndex(o => o.isCorrect);
+        return {
+          tanya: s.tanya,
+          a: opsi[0].text,
+          b: opsi[1].text,
+          c: opsi[2].text,
+          d: opsi[3].text,
+          kunci: letters[newKeyIdx >= 0 ? newKeyIdx : 0]
+        };
+      });
 
       ujianAktifKategoriObj = katObj;
+      currentSoalIdx = 0;
+      jawabanUser = new Array(ujianAktifSoal.length).fill("");
+
       document.getElementById("ujian-beranda").classList.add("hidden");
       document.getElementById("ujian-aktif").classList.remove("hidden");
       document.getElementById("ujian-judul-kategori").textContent = katObj.nama;
-      document.getElementById("ujian-info-peserta").textContent = `Peserta: ${nama} (${cabang}) • Total ${ujianAktifSoal.length} Soal`;
+      document.getElementById("ujian-info-peserta").textContent = `Peserta: ${nama} (${cabang})`;
 
-      document.getElementById("ujian-daftar-soal").innerHTML = ujianAktifSoal.map((s, idx) => `
-        <div class="p-4 border rounded-xl bg-slate-50 space-y-2">
-          <p class="font-semibold text-sm">${idx + 1}. ${escapeHtml(s.tanya)}</p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+      tampilkanSoalSaatIni();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function tampilkanSoalSaatIni() {
+      stopSoalTimer();
+      const total = ujianAktifSoal.length;
+      const s = ujianAktifSoal[currentSoalIdx];
+
+      document.getElementById("ujian-progress-label").textContent = `Soal ${currentSoalIdx + 1} dari ${total}`;
+      document.getElementById("ujian-progress-bar").style.width = `${Math.round(((currentSoalIdx + 1) / total) * 100)}%`;
+
+      const isLast = currentSoalIdx === total - 1;
+      document.getElementById("btn-next-label").textContent = isLast ? "Selesai & Upload Nilai" : "Soal Berikutnya";
+
+      document.getElementById("ujian-daftar-soal").innerHTML = `
+        <div class="p-5 border border-slate-200 rounded-2xl bg-slate-50 space-y-4">
+          <p class="font-bold text-sm md:text-base text-slate-800 leading-relaxed">${currentSoalIdx + 1}. ${escapeHtml(s.tanya)}</p>
+          <div class="grid grid-cols-1 gap-2.5 text-xs md:text-sm">
             ${["A", "B", "C", "D"].map(opt => `
-              <label class="flex items-center gap-2 p-2.5 bg-white border rounded-lg cursor-pointer hover:bg-red-50">
-                <input type="radio" name="q-${idx}" value="${opt}" class="accent-red-700" />
-                <span><b>${opt}.</b> ${escapeHtml(s[opt.toLowerCase()])}</span>
+              <label class="flex items-start gap-3 p-3 bg-white border-2 border-slate-200 rounded-xl cursor-pointer hover:border-red-500 transition">
+                <input type="radio" name="q-current" value="${opt}" class="mt-0.5 w-4 h-4 accent-red-700 shrink-0" />
+                <span><b class="text-red-800">${opt}.</b> ${escapeHtml(s[opt.toLowerCase()])}</span>
               </label>
             `).join("")}
           </div>
         </div>
-      `).join("");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      `;
+
+      // Mulai timer 60 detik (1 menit)
+      sisaDetik = 60;
+      updateTimerUI();
+      soalTimerInterval = setInterval(() => {
+        sisaDetik--;
+        updateTimerUI();
+        if (sisaDetik <= 0) {
+          stopSoalTimer();
+          lanjutSoalBerikutnya(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(sisaDetik / 60)).padStart(2, "0");
+      const d = String(sisaDetik % 60).padStart(2, "0");
+      document.getElementById("timer-text").textContent = `${m}:${d}`;
+
+      const badge = document.getElementById("timer-badge");
+      if (sisaDetik <= 10) {
+        badge.className = "px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-extrabold text-sm flex items-center gap-2 border border-red-700 animate-pulse";
+      } else {
+        badge.className = "px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-sm flex items-center gap-2 border border-amber-300";
+      }
+    }
+
+    function lanjutSoalBerikutnya(isTimeout = false) {
+      stopSoalTimer();
+      const pilih = document.querySelector('input[name="q-current"]:checked');
+      jawabanUser[currentSoalIdx] = pilih ? pilih.value : "";
+
+      if (currentSoalIdx < ujianAktifSoal.length - 1) {
+        currentSoalIdx++;
+        tampilkanSoalSaatIni();
+      } else {
+        submitUjian();
+      }
     }
 
     function batalUjian() {
+      if (!confirm("Batalkan ujian ini? Jawaban yang sudah diisi tidak akan disimpan.")) return;
+      stopSoalTimer();
       document.getElementById("ujian-aktif").classList.add("hidden");
       document.getElementById("ujian-beranda").classList.remove("hidden");
     }
 
     async function submitUjian() {
       if (isSubmitting || !ujianAktifKategoriObj) return;
+      stopSoalTimer();
+      isSubmitting = true;
 
-      let belumDijawab = 0;
       let benar = 0;
       ujianAktifSoal.forEach((s, idx) => {
-        const pilih = document.querySelector(`input[name="q-${idx}"]:checked`);
-        if (!pilih) belumDijawab++;
-        else if (pilih.value === s.kunci) benar++;
+        if (jawabanUser[idx] && jawabanUser[idx] === s.kunci) benar++;
       });
 
-      if (belumDijawab > 0) {
-        if (!confirm(`Masih ada ${belumDijawab} soal yang belum dijawab. Tetap kirim jawaban?`)) return;
-      }
-
-      isSubmitting = true;
       const skor = Math.round((benar / ujianAktifSoal.length) * 100);
       const nama = document.getElementById("ujian-nama").value.trim();
       const cabang = document.getElementById("ujian-cabang").value.trim();
@@ -1429,7 +1546,8 @@
         if (res.status !== "ok") throw new Error(res.message || "Gagal menyimpan nilai");
         hideLoading();
         alert(`Ujian Selesai & Nilai Berhasil Terupload ke Sistem Panitia!\nMateri: ${ujianAktifKategoriObj.nama}\nBenar: ${benar} dari ${ujianAktifSoal.length}\nSkor: ${skor}`);
-        batalUjian();
+        document.getElementById("ujian-aktif").classList.add("hidden");
+        document.getElementById("ujian-beranda").classList.remove("hidden");
       } catch (err) {
         hideLoading();
         alert("Gagal menyimpan nilai: " + err.message);
