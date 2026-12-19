@@ -417,12 +417,18 @@
         </div>
 
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <div class="text-center space-y-0.5 mb-5">
-            <div class="font-bold text-sm">PIMPINAN DAERAH 156</div>
-            <div class="font-bold text-sm">PERGURUAN SENI BELA DIRI INDONESIA</div>
-            <div class="font-extrabold text-base text-red-800">TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM</div>
-            <div class="font-bold text-xs">PANITIA UKT SISWA 2026 • SHEET: <span id="doc-sheet-title" class="text-red-700">SEMUA SHEET</span></div>
-            <div class="font-semibold text-xs text-slate-600" id="doc-tempat-ukt">GOR SEKOLAH MUHAMMADIYAH ASEAN BATU AJI - AHAD, 20 DESEMBER 2026</div>
+          <!-- KOP SURAT RESMI DENGAN LOGO DI KIRI -->
+          <div class="relative flex items-center justify-center mb-5 pb-3 border-b-2 border-slate-800 min-h-[100px]">
+            <img id="doc-kop-logo" src="LOGO TAPAK SUCI 02.jpg" alt="Logo Tapak Suci"
+                 onerror="if(this.src.indexOf('LOGO HD')===-1){this.src='LOGO HD TAPAK SUCI.jpg.jpeg';}"
+                 class="h-20 md:h-24 w-auto object-contain sm:absolute sm:left-4 md:left-10 mr-3 sm:mr-0" />
+            <div class="text-center space-y-0.5 leading-tight px-2 sm:px-28">
+              <div class="font-bold text-sm md:text-base text-blue-900">PIMPINAN DAERAH 156</div>
+              <div class="font-bold text-sm md:text-base text-blue-900">PERGURUAN SENI BELA DIRI INDONESIA</div>
+              <div class="font-extrabold text-base md:text-xl text-red-600 tracking-wide">TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM</div>
+              <div class="font-bold text-xs md:text-sm text-slate-900 pt-0.5">PANITIA UKT SISWA 2026 <span class="no-print text-red-700">• <span id="doc-sheet-title">SEMUA SHEET</span></span></div>
+              <div class="font-bold text-xs md:text-sm text-slate-900" id="doc-tempat-ukt">GOR SEKOLAH MUHAMMADIYAH ASEAN BATU AJI - AHAD, 20 DESEMBER 2026</div>
+            </div>
           </div>
 
           <table class="w-full text-xs border-collapse border border-slate-400">
@@ -450,21 +456,26 @@
             <tbody id="tabel-sesudah-excel"></tbody>
           </table>
 
-          <!-- PENGESAHAN KETUA UMUM & SEKRETARIS UMUM -->
+          <!-- PENGESAHAN KETUA UMUM (KIRI), STEMPEL (TENGAH), SEKRETARIS UMUM (KANAN) -->
           <div class="mt-8 text-center text-xs">
             <div class="font-bold">PIMPINAN DAERAH 156</div>
             <div class="font-bold">TAPAK SUCI PUTERA MUHAMMADIYAH</div>
             <div class="font-bold">KOTA BATAM</div>
 
-            <div class="grid grid-cols-2 gap-8 max-w-2xl mx-auto mt-4">
+            <div class="grid grid-cols-3 items-center gap-2 max-w-3xl mx-auto mt-4">
               <!-- KETUA UMUM -->
               <div class="flex flex-col items-center">
                 <p class="font-bold">Ketua Umum</p>
                 <div class="my-2 h-24 flex items-center justify-center">
-                  <img id="doc-ttd-ketua" alt="TTD & Stempel Ketua Umum" class="h-24 object-contain" />
+                  <img id="doc-ttd-ketua" alt="TTD Ketua Umum" class="hidden h-24 object-contain" />
                 </div>
                 <p class="font-bold underline" id="doc-ketua-nama">Rochman, P.Ma</p>
                 <p class="font-bold mt-0.5" id="doc-ketua-nbts">NBTS : 00300 / NBM : 1304738</p>
+              </div>
+
+              <!-- STEMPEL TENGAH -->
+              <div class="flex items-center justify-center">
+                <img id="doc-stempel" alt="Stempel PIMDA 156" class="h-28 md:h-32 w-auto object-contain opacity-90" />
               </div>
 
               <!-- SEKRETARIS UMUM -->
@@ -640,6 +651,13 @@
           </div>
         </div>
 
+        <!-- UPLOAD LOGO KOP SURAT -->
+        <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1.5">
+          <label class="block text-xs font-bold text-blue-900"><i class="fa-solid fa-image mr-1"></i> Logo Kop Surat Resmi (Kiri Atas)</label>
+          <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'logoKop')" class="w-full text-xs" />
+          <p class="text-[11px] text-slate-500">Opsional. Jika kosong, otomatis memakai <b>LOGO TAPAK SUCI 02.jpg</b> dari repositori.</p>
+        </div>
+
         <!-- PENGESAHAN KETUA UMUM -->
         <div class="p-3 bg-red-50/70 border border-red-200 rounded-xl space-y-2.5">
           <div class="text-xs font-bold text-red-900"><i class="fa-solid fa-signature mr-1"></i> Pengesahan Ketua Umum (Kiri)</div>
@@ -652,10 +670,16 @@
             <input type="text" id="set-ketua-nbts" placeholder="Contoh: NBTS : 00300 / NBM : 1304738" class="w-full border rounded-lg px-3 py-1.5 bg-white text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload TTD &amp; Stempel Ketua Umum (PNG/JPG)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload TTD Ketua Umum (PNG/JPG)</label>
             <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'ttdKetua')" class="w-full text-xs" />
-            <p class="text-[11px] text-slate-400 mt-1">Jika dikosongkan, otomatis memakai Stempel Digital resmi PIMDA 156.</p>
           </div>
+        </div>
+
+        <!-- STEMPEL RESMI (TERPISAH DI TENGAH) -->
+        <div class="p-3 bg-amber-50/80 border border-amber-300 rounded-xl space-y-1.5">
+          <div class="text-xs font-bold text-amber-900"><i class="fa-solid fa-stamp mr-1"></i> Stempel Resmi PIMDA 156 (Tengah — Di antara Ketua &amp; Sekretaris)</div>
+          <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'stempel')" class="w-full text-xs" />
+          <p class="text-[11px] text-slate-500">Disarankan PNG transparan. Jika dikosongkan, otomatis memakai Stempel Digital Merah PIMDA 156 Kota Batam.</p>
         </div>
 
         <!-- PENGESAHAN SEKRETARIS UMUM -->
@@ -819,7 +843,9 @@
       wa: "6281264344384",
       pin: "1562026",
       qris: "",
+      logoKop: "",
       ttdKetua: "",
+      stempel: "",
       ttdSekretaris: ""
     };
 
@@ -927,7 +953,7 @@
               canvas.height = Math.round(img.height * scale);
               const ctx = canvas.getContext("2d");
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL(mimeType, 0.72));
+              resolve(canvas.toDataURL(mimeType, 0.8));
             } catch (e) {
               resolve(ev.target.result || "");
             }
@@ -936,6 +962,24 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    async function fetchLocalImageAsBase64(paths) {
+      for (const p of paths) {
+        try {
+          const res = await fetch(encodeURI(p));
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          const b64 = await new Promise((resolve) => {
+            const r = new FileReader();
+            r.onloadend = () => resolve(r.result || "");
+            r.onerror = () => resolve("");
+            r.readAsDataURL(blob);
+          });
+          if (b64) return b64;
+        } catch (e) {}
+      }
+      return "";
     }
 
     async function init() {
@@ -954,10 +998,25 @@
       document.getElementById("display-panitia").textContent = settings.panitia;
       document.getElementById("doc-tempat-ukt").textContent = settings.tempatUkt;
 
+      // Logo Kop Surat
+      const kopLogo = document.getElementById("doc-kop-logo");
+      kopLogo.src = settings.logoKop || "LOGO TAPAK SUCI 02.jpg";
+
+      // Ketua Umum (Kiri)
       document.getElementById("doc-ketua-nama").textContent = settings.ketuaNama || "";
       document.getElementById("doc-ketua-nbts").textContent = settings.ketuaNbts || "";
-      document.getElementById("doc-ttd-ketua").src = settings.ttdKetua || generateDefaultStampBase64();
+      const ketuaImg = document.getElementById("doc-ttd-ketua");
+      if (settings.ttdKetua) {
+        ketuaImg.src = settings.ttdKetua;
+        ketuaImg.classList.remove("hidden");
+      } else {
+        ketuaImg.classList.add("hidden");
+      }
 
+      // Stempel (Tengah)
+      document.getElementById("doc-stempel").src = settings.stempel || generateDefaultRedStampBase64();
+
+      // Sekretaris Umum (Kanan)
       document.getElementById("doc-sekretaris-nama").textContent = settings.sekretarisNama || "";
       document.getElementById("doc-sekretaris-nbts").textContent = settings.sekretarisNbts || "";
       const sekImg = document.getElementById("doc-ttd-sekretaris");
@@ -968,6 +1027,7 @@
         sekImg.classList.add("hidden");
       }
 
+      // QRIS
       if (settings.qris) {
         document.getElementById("qris-img").src = settings.qris;
         document.getElementById("qris-img").classList.remove("hidden");
@@ -1764,34 +1824,27 @@
       }
     }
 
-    // ==================== EXPORT 5 SHEET EXCEL RESMI + TTD KETUA & SEKRETARIS ====================
-    function generateDefaultStampBase64() {
+    // ==================== EXPORT 5 SHEET EXCEL RESMI + KOP LOGO + STEMPEL TENGAH ====================
+    function generateDefaultRedStampBase64() {
       const c = document.createElement("canvas");
-      c.width = 260; c.height = 140;
+      c.width = 180; c.height = 180;
       const ctx = c.getContext("2d");
 
       ctx.save();
-      ctx.translate(80, 70);
-      ctx.strokeStyle = "rgba(30, 58, 138, 0.85)";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+      ctx.translate(90, 90);
+      ctx.strokeStyle = "rgba(185, 28, 28, 0.85)";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
 
-      ctx.fillStyle = "rgba(30, 58, 138, 0.9)";
-      ctx.font = "bold 9px Arial"; ctx.textAlign = "center";
-      ctx.fillText("PIMPINAN DAERAH 156", 0, -24);
-      ctx.font = "bold 11px Arial"; ctx.fillText("TAPAK SUCI", 0, -4);
-      ctx.font = "bold 8px Arial"; ctx.fillText("PUTERA MUHAMMADIYAH", 0, 12);
-      ctx.font = "bold 9px Arial"; ctx.fillText("KOTA BATAM", 0, 28);
+      ctx.fillStyle = "rgba(185, 28, 28, 0.9)";
+      ctx.font = "bold 10px Arial"; ctx.textAlign = "center";
+      ctx.fillText("PIMPINAN DAERAH 156", 0, -34);
+      ctx.font = "bold 15px Arial"; ctx.fillText("TAPAK SUCI", 0, -4);
+      ctx.font = "bold 9px Arial"; ctx.fillText("PUTERA MUHAMMADIYAH", 0, 16);
+      ctx.font = "bold 11px Arial"; ctx.fillText("KOTA BATAM", 0, 38);
       ctx.restore();
-
-      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(115, 95);
-      ctx.bezierCurveTo(135, 35, 165, 110, 195, 50);
-      ctx.bezierCurveTo(205, 30, 225, 90, 245, 75);
-      ctx.stroke();
 
       return c.toDataURL("image/png");
     }
@@ -1801,10 +1854,30 @@
       try {
         const wb = new ExcelJS.Workbook();
 
-        const ttdKetuaBase64 = settings.ttdKetua || generateDefaultStampBase64();
-        const extKetua = ttdKetuaBase64.startsWith("data:image/jpeg") ? "jpeg" : "png";
-        const imgIdKetua = wb.addImage({ base64: ttdKetuaBase64, extension: extKetua });
+        // Logo Kop Surat (prioritas: upload Pengaturan -> LOGO TAPAK SUCI 02.jpg -> LOGO HD TAPAK SUCI.jpg.jpeg)
+        let logoKopBase64 = settings.logoKop;
+        if (!logoKopBase64) {
+          logoKopBase64 = await fetchLocalImageAsBase64(["LOGO TAPAK SUCI 02.jpg", "LOGO HD TAPAK SUCI.jpg.jpeg"]);
+        }
+        let imgIdLogoKop = null;
+        if (logoKopBase64) {
+          const extLogo = logoKopBase64.startsWith("data:image/jpeg") ? "jpeg" : "png";
+          imgIdLogoKop = wb.addImage({ base64: logoKopBase64, extension: extLogo });
+        }
 
+        // TTD Ketua Umum (Kiri)
+        let imgIdKetua = null;
+        if (settings.ttdKetua) {
+          const extKetua = settings.ttdKetua.startsWith("data:image/jpeg") ? "jpeg" : "png";
+          imgIdKetua = wb.addImage({ base64: settings.ttdKetua, extension: extKetua });
+        }
+
+        // Stempel Resmi (Tengah)
+        const stempelBase64 = settings.stempel || generateDefaultRedStampBase64();
+        const extStempel = stempelBase64.startsWith("data:image/jpeg") ? "jpeg" : "png";
+        const imgIdStempel = wb.addImage({ base64: stempelBase64, extension: extStempel });
+
+        // TTD Sekretaris Umum (Kanan)
         let imgIdSekretaris = null;
         if (settings.ttdSekretaris) {
           const extSek = settings.ttdSekretaris.startsWith("data:image/jpeg") ? "jpeg" : "png";
@@ -1825,21 +1898,30 @@
           const ws = wb.addWorksheet(sheetName.toUpperCase());
           const dataSheet = pesertaList.filter(p => (p.sheetName || getTargetSheetName(p.tingkatTujuan)) === sheetName);
 
-          const kop = [
-            "PIMPINAN DAERAH 156",
-            "PERGURUAN SENI BELA DIRI INDONESIA",
-            "TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM",
-            `PANITIA UKT SISWA 2026 • PENILAIAN ${sheetName.toUpperCase()}`,
-            settings.tempatUkt || "GOR SEKOLAH MUHAMMADIYAH ASEAN - AHAD, 20 DESEMBER 2026"
+          // KOP SURAT RESMI (LOGO KIRI + TEKS TENGAH BIRU/MERAH/HITAM)
+          const kopConfig = [
+            { text: "PIMPINAN DAERAH 156", size: 14, color: "FF1E3A8A", height: 22 },
+            { text: "PERGURUAN SENI BELA DIRI INDONESIA", size: 14, color: "FF1E3A8A", height: 22 },
+            { text: "TAPAK SUCI PUTERA MUHAMMADIYAH KOTA BATAM", size: 16, color: "FFDC2626", height: 26 },
+            { text: "PANITIA UKT SISWA 2026", size: 11, color: "FF000000", height: 19 },
+            { text: settings.tempatUkt || "GOR SEKOLAH MUHAMMADIYAH ASEAN BATU AJI - AHAD, 20 DESEMBER 2026", size: 11, color: "FF000000", height: 19 }
           ];
-          kop.forEach((text, i) => {
+          kopConfig.forEach((item, i) => {
             const r = i + 1;
             ws.mergeCells(`A${r}:N${r}`);
+            ws.getRow(r).height = item.height;
             const cell = ws.getCell(`A${r}`);
-            cell.value = text;
-            cell.font = { name: "Calibri", size: i < 3 ? 13 : 11, bold: true, color: { argb: i === 2 ? "FF991B1B" : "FF000000" } };
+            cell.value = item.text;
+            cell.font = { name: "Calibri", size: item.size, bold: true, color: { argb: item.color } };
             cell.alignment = { horizontal: "center", vertical: "middle" };
           });
+
+          if (imgIdLogoKop !== null) {
+            ws.addImage(imgIdLogoKop, {
+              tl: { col: 0.7, row: 0.2 },
+              ext: { width: 95, height: 95 }
+            });
+          }
 
           headersLeft.forEach((h, idx) => {
             const col = idx + 1;
@@ -1896,7 +1978,7 @@
             { width: 16 }, { width: 14 }, { width: 16 }, { width: 16 }, { width: 15 }
           ];
 
-          // BLOK PENGESAHAN: PIMDA 156 (TENGAH) -> KETUA UMUM (KIRI) & SEKRETARIS UMUM (KANAN)
+          // BLOK PENGESAHAN: PIMDA 156 -> KETUA UMUM (KIRI), STEMPEL (TENGAH), SEKRETARIS UMUM (KANAN)
           const signStart = 9 + Math.max(dataSheet.length, 1) + 2;
           const kopSign = [
             "PIMPINAN DAERAH 156",
@@ -1913,35 +1995,43 @@
           });
 
           const rowJabatan = signStart + 3;
-          ws.mergeCells(`C${rowJabatan}:F${rowJabatan}`);
-          ws.getCell(`C${rowJabatan}`).value = "Ketua Umum";
-          ws.getCell(`C${rowJabatan}`).font = { name: "Calibri", size: 11, bold: true };
-          ws.getCell(`C${rowJabatan}`).alignment = { horizontal: "center", vertical: "middle" };
+          ws.mergeCells(`B${rowJabatan}:E${rowJabatan}`);
+          ws.getCell(`B${rowJabatan}`).value = "Ketua Umum";
+          ws.getCell(`B${rowJabatan}`).font = { name: "Calibri", size: 11, bold: true };
+          ws.getCell(`B${rowJabatan}`).alignment = { horizontal: "center", vertical: "middle" };
 
           ws.mergeCells(`I${rowJabatan}:M${rowJabatan}`);
           ws.getCell(`I${rowJabatan}`).value = "Sekretaris Umum";
           ws.getCell(`I${rowJabatan}`).font = { name: "Calibri", size: 11, bold: true };
           ws.getCell(`I${rowJabatan}`).alignment = { horizontal: "center", vertical: "middle" };
 
-          // Gambar TTD Ketua Umum
-          ws.addImage(imgIdKetua, {
-            tl: { col: 3.1, row: rowJabatan + 0.2 },
-            ext: { width: 170, height: 85 }
+          // TTD Ketua Umum (Kiri)
+          if (imgIdKetua !== null) {
+            ws.addImage(imgIdKetua, {
+              tl: { col: 1.9, row: rowJabatan + 0.2 },
+              ext: { width: 145, height: 75 }
+            });
+          }
+
+          // Stempel PIMDA 156 (Tengah, di antara Ketua & Sekretaris)
+          ws.addImage(imgIdStempel, {
+            tl: { col: 5.5, row: rowJabatan + 0.1 },
+            ext: { width: 120, height: 120 }
           });
 
-          // Gambar TTD Sekretaris Umum (jika sudah diunggah)
+          // TTD Sekretaris Umum (Kanan)
           if (imgIdSekretaris !== null) {
             ws.addImage(imgIdSekretaris, {
-              tl: { col: 9.6, row: rowJabatan + 0.2 },
-              ext: { width: 170, height: 85 }
+              tl: { col: 9.4, row: rowJabatan + 0.2 },
+              ext: { width: 145, height: 75 }
             });
           }
 
           const rowNama = rowJabatan + 5;
-          ws.mergeCells(`C${rowNama}:F${rowNama}`);
-          ws.getCell(`C${rowNama}`).value = settings.ketuaNama || "Rochman, P.Ma";
-          ws.getCell(`C${rowNama}`).font = { name: "Calibri", size: 11, bold: true, underline: true };
-          ws.getCell(`C${rowNama}`).alignment = { horizontal: "center", vertical: "middle" };
+          ws.mergeCells(`B${rowNama}:E${rowNama}`);
+          ws.getCell(`B${rowNama}`).value = settings.ketuaNama || "Rochman, P.Ma";
+          ws.getCell(`B${rowNama}`).font = { name: "Calibri", size: 11, bold: true, underline: true };
+          ws.getCell(`B${rowNama}`).alignment = { horizontal: "center", vertical: "middle" };
 
           ws.mergeCells(`I${rowNama}:M${rowNama}`);
           ws.getCell(`I${rowNama}`).value = settings.sekretarisNama || "Romi Taufik, K.Mdy";
@@ -1949,10 +2039,10 @@
           ws.getCell(`I${rowNama}`).alignment = { horizontal: "center", vertical: "middle" };
 
           const rowNbts = rowNama + 1;
-          ws.mergeCells(`C${rowNbts}:F${rowNbts}`);
-          ws.getCell(`C${rowNbts}`).value = settings.ketuaNbts || "";
-          ws.getCell(`C${rowNbts}`).font = { name: "Calibri", size: 10, bold: true };
-          ws.getCell(`C${rowNbts}`).alignment = { horizontal: "center", vertical: "middle" };
+          ws.mergeCells(`B${rowNbts}:E${rowNbts}`);
+          ws.getCell(`B${rowNbts}`).value = settings.ketuaNbts || "";
+          ws.getCell(`B${rowNbts}`).font = { name: "Calibri", size: 10, bold: true };
+          ws.getCell(`B${rowNbts}`).alignment = { horizontal: "center", vertical: "middle" };
 
           ws.mergeCells(`I${rowNbts}:M${rowNbts}`);
           ws.getCell(`I${rowNbts}`).value = settings.sekretarisNbts || "";
@@ -2036,7 +2126,8 @@
     async function uploadSettingImg(e, key) {
       const file = e.target.files[0];
       if (!file) return;
-      const mime = (key === "ttdKetua" || key === "ttdSekretaris") ? "image/png" : "image/jpeg";
+      const pngKeys = ["ttdKetua", "ttdSekretaris", "stempel", "logoKop"];
+      const mime = pngKeys.includes(key) ? "image/png" : "image/jpeg";
       const compressed = await compressImage(file, 600, mime);
       if (compressed) settings[key] = compressed;
     }
