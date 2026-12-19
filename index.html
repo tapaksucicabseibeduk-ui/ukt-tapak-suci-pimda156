@@ -450,14 +450,32 @@
             <tbody id="tabel-sesudah-excel"></tbody>
           </table>
 
-          <div class="mt-8 flex justify-end">
-            <div class="text-center w-72 text-xs">
-              <p>Batam, 20 Desember 2026</p>
-              <p class="font-bold mt-0.5">Pimpinan Daerah 156 Tapak Suci<br>Putera Muhammadiyah Kota Batam</p>
-              <div class="my-2 flex justify-center">
-                <img id="doc-stamp-img" alt="TTD & Stempel PIMDA 156" class="h-24 object-contain" />
+          <!-- PENGESAHAN KETUA UMUM & SEKRETARIS UMUM -->
+          <div class="mt-8 text-center text-xs">
+            <div class="font-bold">PIMPINAN DAERAH 156</div>
+            <div class="font-bold">TAPAK SUCI PUTERA MUHAMMADIYAH</div>
+            <div class="font-bold">KOTA BATAM</div>
+
+            <div class="grid grid-cols-2 gap-8 max-w-2xl mx-auto mt-4">
+              <!-- KETUA UMUM -->
+              <div class="flex flex-col items-center">
+                <p class="font-bold">Ketua Umum</p>
+                <div class="my-2 h-24 flex items-center justify-center">
+                  <img id="doc-ttd-ketua" alt="TTD & Stempel Ketua Umum" class="h-24 object-contain" />
+                </div>
+                <p class="font-bold underline" id="doc-ketua-nama">Rochman, P.Ma</p>
+                <p class="font-bold mt-0.5" id="doc-ketua-nbts">NBTS : 00300 / NBM : 1304738</p>
               </div>
-              <p class="font-bold underline" id="doc-pimpinan-nama">Pimpinan Daerah 156 Tapak Suci Kota Batam</p>
+
+              <!-- SEKRETARIS UMUM -->
+              <div class="flex flex-col items-center">
+                <p class="font-bold">Sekretaris Umum</p>
+                <div class="my-2 h-24 flex items-center justify-center">
+                  <img id="doc-ttd-sekretaris" alt="TTD Sekretaris Umum" class="hidden h-24 object-contain" />
+                </div>
+                <p class="font-bold underline" id="doc-sekretaris-nama">Romi Taufik, K.Mdy</p>
+                <p class="font-bold mt-0.5" id="doc-sekretaris-nbts">NBTS : 003403</p>
+              </div>
             </div>
           </div>
         </div>
@@ -597,7 +615,7 @@
 
   <!-- MODAL PENGATURAN PANITIA -->
   <div id="modal-settings" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-2">
         <h3 class="font-bold text-slate-800">Pengaturan Panitia &amp; Pengesahan</h3>
         <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
@@ -608,29 +626,58 @@
           <input type="text" id="set-panitia" class="w-full border rounded-lg px-3 py-2" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pimpinan Daerah 156 (untuk TTD Excel)</label>
-          <input type="text" id="set-pimpinan" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat &amp; Tanggal UKT (Kop Surat Excel)</label>
           <input type="text" id="set-tempat-ukt" class="w-full border rounded-lg px-3 py-2" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Panitia (format 628xxx)</label>
-          <input type="text" id="set-wa" class="w-full border rounded-lg px-3 py-2" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Panitia (628xxx)</label>
+            <input type="text" id="set-wa" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Login Panitia</label>
+            <input type="text" id="set-pin" class="w-full border rounded-lg px-3 py-2" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Login Panitia</label>
-          <input type="text" id="set-pin" class="w-full border rounded-lg px-3 py-2" />
+
+        <!-- PENGESAHAN KETUA UMUM -->
+        <div class="p-3 bg-red-50/70 border border-red-200 rounded-xl space-y-2.5">
+          <div class="text-xs font-bold text-red-900"><i class="fa-solid fa-signature mr-1"></i> Pengesahan Ketua Umum (Kiri)</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Ketua Umum</label>
+            <input type="text" id="set-ketua-nama" placeholder="Contoh: Rochman, P.Ma" class="w-full border rounded-lg px-3 py-1.5 bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NBTS / NBM Ketua Umum</label>
+            <input type="text" id="set-ketua-nbts" placeholder="Contoh: NBTS : 00300 / NBM : 1304738" class="w-full border rounded-lg px-3 py-1.5 bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload TTD &amp; Stempel Ketua Umum (PNG/JPG)</label>
+            <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'ttdKetua')" class="w-full text-xs" />
+            <p class="text-[11px] text-slate-400 mt-1">Jika dikosongkan, otomatis memakai Stempel Digital resmi PIMDA 156.</p>
+          </div>
         </div>
+
+        <!-- PENGESAHAN SEKRETARIS UMUM -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+          <div class="text-xs font-bold text-slate-800"><i class="fa-solid fa-signature mr-1"></i> Pengesahan Sekretaris Umum (Kanan)</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekretaris Umum</label>
+            <input type="text" id="set-sekretaris-nama" placeholder="Contoh: Romi Taufik, K.Mdy" class="w-full border rounded-lg px-3 py-1.5 bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NBTS / NBM Sekretaris Umum</label>
+            <input type="text" id="set-sekretaris-nbts" placeholder="Contoh: NBTS : 003403" class="w-full border rounded-lg px-3 py-1.5 bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload TTD Sekretaris Umum (PNG/JPG)</label>
+            <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'ttdSekretaris')" class="w-full text-xs" />
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Gambar QRIS Pembayaran</label>
           <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'qris')" class="w-full text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Gambar TTD &amp; Stempel Asli (Opsional)</label>
-          <input type="file" accept="image/*" onchange="uploadSettingImg(event, 'ttd')" class="w-full text-xs" />
-          <p class="text-[11px] text-slate-400 mt-1">Jika dikosongkan, otomatis memakai Stempel Digital resmi PIMDA 156 Kota Batam.</p>
         </div>
       </div>
       <button type="button" onclick="saveSettings()" class="w-full bg-red-700 hover:bg-red-800 text-white py-2.5 rounded-xl font-bold text-sm">Simpan Pengaturan</button>
@@ -762,15 +809,27 @@
       }
     }
 
-    let settings = safeJsonParse("ukt_settings", {
+    const DEFAULT_SETTINGS = {
       panitia: "Panitia UKT PIMDA 156 Batam",
-      pimpinan: "Pimpinan Daerah 156 Tapak Suci Kota Batam",
+      ketuaNama: "Rochman, P.Ma",
+      ketuaNbts: "NBTS : 00300 / NBM : 1304738",
+      sekretarisNama: "Romi Taufik, K.Mdy",
+      sekretarisNbts: "NBTS : 003403",
       tempatUkt: "GOR SEKOLAH MUHAMMADIYAH ASEAN BATU AJI - AHAD, 20 DESEMBER 2026",
       wa: "6281264344384",
       pin: "1562026",
       qris: "",
-      ttd: ""
-    });
+      ttdKetua: "",
+      ttdSekretaris: ""
+    };
+
+    const savedSettings = safeJsonParse("ukt_settings", {});
+    let settings = {
+      ...DEFAULT_SETTINGS,
+      ...savedSettings,
+      ketuaNama: savedSettings.ketuaNama || (savedSettings.pimpinan && !savedSettings.pimpinan.includes("Pimpinan Daerah") ? savedSettings.pimpinan : DEFAULT_SETTINGS.ketuaNama),
+      ttdKetua: savedSettings.ttdKetua || savedSettings.ttd || ""
+    };
 
     let pesertaList = [];
     let exportHistory = safeJsonParse("ukt_export_history", []);
@@ -894,8 +953,21 @@
     function applySettingsUI() {
       document.getElementById("display-panitia").textContent = settings.panitia;
       document.getElementById("doc-tempat-ukt").textContent = settings.tempatUkt;
-      document.getElementById("doc-pimpinan-nama").textContent = settings.pimpinan;
-      document.getElementById("doc-stamp-img").src = settings.ttd || generateDefaultStampBase64();
+
+      document.getElementById("doc-ketua-nama").textContent = settings.ketuaNama || "";
+      document.getElementById("doc-ketua-nbts").textContent = settings.ketuaNbts || "";
+      document.getElementById("doc-ttd-ketua").src = settings.ttdKetua || generateDefaultStampBase64();
+
+      document.getElementById("doc-sekretaris-nama").textContent = settings.sekretarisNama || "";
+      document.getElementById("doc-sekretaris-nbts").textContent = settings.sekretarisNbts || "";
+      const sekImg = document.getElementById("doc-ttd-sekretaris");
+      if (settings.ttdSekretaris) {
+        sekImg.src = settings.ttdSekretaris;
+        sekImg.classList.remove("hidden");
+      } else {
+        sekImg.classList.add("hidden");
+      }
+
       if (settings.qris) {
         document.getElementById("qris-img").src = settings.qris;
         document.getElementById("qris-img").classList.remove("hidden");
@@ -1222,7 +1294,6 @@
     function renderPanitiaTables() {
       renderSheetFilterPills();
 
-      // Simpan index asli agar edit/hapus tetap akurat saat filter aktif
       const filteredItems = pesertaList
         .map((p, origIdx) => ({ p, origIdx, sheet: p.sheetName || getTargetSheetName(p.tingkatTujuan) }))
         .filter(item => activeSheetFilter === "ALL" || item.sheet === activeSheetFilter);
@@ -1693,7 +1764,7 @@
       }
     }
 
-    // ==================== EXPORT 5 SHEET EXCEL RESMI + TTD & STEMPEL ====================
+    // ==================== EXPORT 5 SHEET EXCEL RESMI + TTD KETUA & SEKRETARIS ====================
     function generateDefaultStampBase64() {
       const c = document.createElement("canvas");
       c.width = 260; c.height = 140;
@@ -1729,9 +1800,16 @@
       showLoading("Menyusun 5 Sheet Penilaian Excel Resmi (.xlsx)...");
       try {
         const wb = new ExcelJS.Workbook();
-        const stampBase64 = settings.ttd || generateDefaultStampBase64();
-        const imgExt = stampBase64.startsWith("data:image/jpeg") ? "jpeg" : "png";
-        const imgId = wb.addImage({ base64: stampBase64, extension: imgExt });
+
+        const ttdKetuaBase64 = settings.ttdKetua || generateDefaultStampBase64();
+        const extKetua = ttdKetuaBase64.startsWith("data:image/jpeg") ? "jpeg" : "png";
+        const imgIdKetua = wb.addImage({ base64: ttdKetuaBase64, extension: extKetua });
+
+        let imgIdSekretaris = null;
+        if (settings.ttdSekretaris) {
+          const extSek = settings.ttdSekretaris.startsWith("data:image/jpeg") ? "jpeg" : "png";
+          imgIdSekretaris = wb.addImage({ base64: settings.ttdSekretaris, extension: extSek });
+        }
 
         const headersLeft = [
           "No.", "NAMA SISWA", "TEMPAT LAHIR", "TANGGAL, BULAN, TAHUN LAHIR",
@@ -1743,7 +1821,6 @@
           "Pengetahuan Organisasi", "Pembinaan Fisik dan Mental", "Kesehatan Olahraga"
         ];
 
-        // Buat 5 Sheet terpisah: MELATI 1, MELATI 2, MELATI 3, MELATI 4, KADER DASAR
         LEVEL_SHEETS.forEach(sheetName => {
           const ws = wb.addWorksheet(sheetName.toUpperCase());
           const dataSheet = pesertaList.filter(p => (p.sheetName || getTargetSheetName(p.tingkatTujuan)) === sheetName);
@@ -1819,25 +1896,68 @@
             { width: 16 }, { width: 14 }, { width: 16 }, { width: 16 }, { width: 15 }
           ];
 
+          // BLOK PENGESAHAN: PIMDA 156 (TENGAH) -> KETUA UMUM (KIRI) & SEKRETARIS UMUM (KANAN)
           const signStart = 9 + Math.max(dataSheet.length, 1) + 2;
-          ws.mergeCells(`J${signStart}:N${signStart}`);
-          ws.getCell(`J${signStart}`).value = "Batam, 20 Desember 2026";
-          ws.getCell(`J${signStart}`).alignment = { horizontal: "center" };
-
-          ws.mergeCells(`J${signStart + 1}:N${signStart + 1}`);
-          ws.getCell(`J${signStart + 1}`).value = "Pimpinan Daerah 156 Tapak Suci Putera Muhammadiyah Kota Batam";
-          ws.getCell(`J${signStart + 1}`).font = { bold: true, size: 10 };
-          ws.getCell(`J${signStart + 1}`).alignment = { horizontal: "center", wrapText: true };
-
-          ws.addImage(imgId, {
-            tl: { col: 10, row: signStart + 1.5 },
-            ext: { width: 210, height: 110 }
+          const kopSign = [
+            "PIMPINAN DAERAH 156",
+            "TAPAK SUCI PUTERA MUHAMMADIYAH",
+            "KOTA BATAM"
+          ];
+          kopSign.forEach((txt, i) => {
+            const r = signStart + i;
+            ws.mergeCells(`A${r}:N${r}`);
+            const cell = ws.getCell(`A${r}`);
+            cell.value = txt;
+            cell.font = { name: "Calibri", size: 11, bold: true };
+            cell.alignment = { horizontal: "center", vertical: "middle" };
           });
 
-          ws.mergeCells(`J${signStart + 7}:N${signStart + 7}`);
-          ws.getCell(`J${signStart + 7}`).value = settings.pimpinan || "Pimpinan Daerah 156 Tapak Suci Kota Batam";
-          ws.getCell(`J${signStart + 7}`).font = { bold: true, underline: true, size: 10 };
-          ws.getCell(`J${signStart + 7}`).alignment = { horizontal: "center" };
+          const rowJabatan = signStart + 3;
+          ws.mergeCells(`C${rowJabatan}:F${rowJabatan}`);
+          ws.getCell(`C${rowJabatan}`).value = "Ketua Umum";
+          ws.getCell(`C${rowJabatan}`).font = { name: "Calibri", size: 11, bold: true };
+          ws.getCell(`C${rowJabatan}`).alignment = { horizontal: "center", vertical: "middle" };
+
+          ws.mergeCells(`I${rowJabatan}:M${rowJabatan}`);
+          ws.getCell(`I${rowJabatan}`).value = "Sekretaris Umum";
+          ws.getCell(`I${rowJabatan}`).font = { name: "Calibri", size: 11, bold: true };
+          ws.getCell(`I${rowJabatan}`).alignment = { horizontal: "center", vertical: "middle" };
+
+          // Gambar TTD Ketua Umum
+          ws.addImage(imgIdKetua, {
+            tl: { col: 3.1, row: rowJabatan + 0.2 },
+            ext: { width: 170, height: 85 }
+          });
+
+          // Gambar TTD Sekretaris Umum (jika sudah diunggah)
+          if (imgIdSekretaris !== null) {
+            ws.addImage(imgIdSekretaris, {
+              tl: { col: 9.6, row: rowJabatan + 0.2 },
+              ext: { width: 170, height: 85 }
+            });
+          }
+
+          const rowNama = rowJabatan + 5;
+          ws.mergeCells(`C${rowNama}:F${rowNama}`);
+          ws.getCell(`C${rowNama}`).value = settings.ketuaNama || "Rochman, P.Ma";
+          ws.getCell(`C${rowNama}`).font = { name: "Calibri", size: 11, bold: true, underline: true };
+          ws.getCell(`C${rowNama}`).alignment = { horizontal: "center", vertical: "middle" };
+
+          ws.mergeCells(`I${rowNama}:M${rowNama}`);
+          ws.getCell(`I${rowNama}`).value = settings.sekretarisNama || "Romi Taufik, K.Mdy";
+          ws.getCell(`I${rowNama}`).font = { name: "Calibri", size: 11, bold: true, underline: true };
+          ws.getCell(`I${rowNama}`).alignment = { horizontal: "center", vertical: "middle" };
+
+          const rowNbts = rowNama + 1;
+          ws.mergeCells(`C${rowNbts}:F${rowNbts}`);
+          ws.getCell(`C${rowNbts}`).value = settings.ketuaNbts || "";
+          ws.getCell(`C${rowNbts}`).font = { name: "Calibri", size: 10, bold: true };
+          ws.getCell(`C${rowNbts}`).alignment = { horizontal: "center", vertical: "middle" };
+
+          ws.mergeCells(`I${rowNbts}:M${rowNbts}`);
+          ws.getCell(`I${rowNbts}`).value = settings.sekretarisNbts || "";
+          ws.getCell(`I${rowNbts}`).font = { name: "Calibri", size: 10, bold: true };
+          ws.getCell(`I${rowNbts}`).alignment = { horizontal: "center", vertical: "middle" };
         });
 
         const wsSoal = wb.addWorksheet("BANK_SOAL_UKT");
@@ -1902,10 +2022,13 @@
     // ==================== PENGATURAN PANITIA ====================
     function openSettingsModal() {
       document.getElementById("set-panitia").value = settings.panitia || "";
-      document.getElementById("set-pimpinan").value = settings.pimpinan || "";
       document.getElementById("set-tempat-ukt").value = settings.tempatUkt || "";
       document.getElementById("set-wa").value = settings.wa || "";
       document.getElementById("set-pin").value = settings.pin || "";
+      document.getElementById("set-ketua-nama").value = settings.ketuaNama || "";
+      document.getElementById("set-ketua-nbts").value = settings.ketuaNbts || "";
+      document.getElementById("set-sekretaris-nama").value = settings.sekretarisNama || "";
+      document.getElementById("set-sekretaris-nbts").value = settings.sekretarisNbts || "";
       document.getElementById("modal-settings").classList.remove("hidden");
     }
     function closeSettingsModal() { document.getElementById("modal-settings").classList.add("hidden"); }
@@ -1913,17 +2036,20 @@
     async function uploadSettingImg(e, key) {
       const file = e.target.files[0];
       if (!file) return;
-      const mime = key === "ttd" ? "image/png" : "image/jpeg";
+      const mime = (key === "ttdKetua" || key === "ttdSekretaris") ? "image/png" : "image/jpeg";
       const compressed = await compressImage(file, 600, mime);
       if (compressed) settings[key] = compressed;
     }
 
     function saveSettings() {
       settings.panitia = document.getElementById("set-panitia").value.trim() || settings.panitia;
-      settings.pimpinan = document.getElementById("set-pimpinan").value.trim() || settings.pimpinan;
       settings.tempatUkt = document.getElementById("set-tempat-ukt").value.trim() || settings.tempatUkt;
       settings.wa = document.getElementById("set-wa").value.trim() || settings.wa;
       settings.pin = document.getElementById("set-pin").value.trim() || settings.pin;
+      settings.ketuaNama = document.getElementById("set-ketua-nama").value.trim();
+      settings.ketuaNbts = document.getElementById("set-ketua-nbts").value.trim();
+      settings.sekretarisNama = document.getElementById("set-sekretaris-nama").value.trim();
+      settings.sekretarisNbts = document.getElementById("set-sekretaris-nbts").value.trim();
       safeLocalSet("ukt_settings", settings);
       applySettingsUI();
       closeSettingsModal();
